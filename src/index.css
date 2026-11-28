@@ -1,0 +1,29 @@
+@import "tailwindcss";
+
+@layer base {
+  body {
+    font-family: 'Segoe UI', 'Tahoma', 'Arial', sans-serif;
+    background-color: #F4F1F8;
+    color: #1D162B;
+  }
+
+  .font-mono-tabular {
+    font-family: 'Cascadia Mono', 'Consolas', 'Courier New', monospace;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .ltr-digits {
+    direction: ltr;
+    unicode-bidi: isolate;
+    display: inline-block;
+  }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .masked-secret-input {
+    -webkit-text-security: disc;
+    direction: ltr;
+  }
+}

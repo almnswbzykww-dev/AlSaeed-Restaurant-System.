@@ -1,0 +1,110 @@
+<UserControl x:Class="RestaurantPOS.Views.InvoicesView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="clr-namespace:RestaurantPOS.Controls"
+             FlowDirection="RightToLeft">
+    <Grid Margin="14">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="10" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="10" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="10" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <!-- Header & Search Filters -->
+        <controls:PageHeaderBanner Grid.Row="0" PageTitle="سجل الفواتير" IconGeometry="{StaticResource IconInvoices}">
+            <controls:PageHeaderBanner.RightContent>
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock x:Name="CountSummaryText" Text="إجمالي الفواتير: 0" FontWeight="Bold" Foreground="{StaticResource PurplePrimaryBrush}" VerticalAlignment="Center" Margin="0,0,18,0" />
+                    <TextBlock x:Name="AmountSummaryText" Text="إجمالي المبيعات: 0.00" FontWeight="Bold" Foreground="{StaticResource SuccessBrush}" VerticalAlignment="Center" />
+                </StackPanel>
+            </controls:PageHeaderBanner.RightContent>
+        </controls:PageHeaderBanner>
+
+        <!-- Filter Bar -->
+        <Border Grid.Row="2" Style="{StaticResource CardBorderStyle}" Padding="10">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="2*" />
+                    <ColumnDefinition Width="10" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="140" />
+                    <ColumnDefinition Width="10" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="140" />
+                    <ColumnDefinition Width="10" />
+                    <ColumnDefinition Width="95" />
+                    <ColumnDefinition Width="8" />
+                    <ColumnDefinition Width="95" />
+                </Grid.ColumnDefinitions>
+                <TextBox x:Name="SearchBox" Grid.Column="0" ToolTip="بحث برقم الفاتورة أو اسم العميل أو اسم الكاشير" TextChanged="SearchBox_TextChanged" />
+                <TextBlock Grid.Column="2" Text="من:" FontWeight="SemiBold" VerticalAlignment="Center" />
+                <DatePicker x:Name="FromDatePicker" Grid.Column="3" SelectedDateChanged="FilterDate_Changed" />
+                <TextBlock Grid.Column="5" Text="إلى:" FontWeight="SemiBold" VerticalAlignment="Center" />
+                <DatePicker x:Name="ToDatePicker" Grid.Column="6" SelectedDateChanged="FilterDate_Changed" />
+                <Button Grid.Column="8" Content="بحث" Style="{StaticResource PrimaryButtonStyle}" Click="SearchBtn_Click" />
+                <Button Grid.Column="10" Content="عرض الكل" Style="{StaticResource SecondaryButtonStyle}" Click="ShowAllBtn_Click" />
+            </Grid>
+        </Border>
+
+        <!-- Invoices List + Details Split -->
+        <Grid Grid.Row="4">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="1.45*" />
+                <ColumnDefinition Width="12" />
+                <ColumnDefinition Width="1*" />
+            </Grid.ColumnDefinitions>
+
+            <Border Grid.Column="0" Style="{StaticResource CardBorderStyle}">
+                <DataGrid x:Name="InvoicesGrid" IsReadOnly="True" SelectionChanged="InvoicesGrid_SelectionChanged">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="رقم الفاتورة" Binding="{Binding InvoiceNumber}" Width="140" />
+                        <DataGridTextColumn Header="التاريخ" Binding="{Binding InvoiceDate, StringFormat=dd/MM/yyyy, ConverterCulture=en-US}" Width="100" />
+                        <DataGridTextColumn Header="الوقت" Binding="{Binding InvoiceDate, StringFormat=HH:mm:ss, ConverterCulture=en-US}" Width="80" />
+                        <DataGridTextColumn Header="الزبون" Binding="{Binding CustomerName}" Width="*" />
+                        <DataGridTextColumn Header="نوع الطلب" Binding="{Binding OrderType}" Width="78" />
+                        <DataGridTextColumn Header="الكاشير" Binding="{Binding CashierName}" Width="110" />
+                        <DataGridTextColumn Header="المبلغ" Binding="{Binding NetTotal, StringFormat=0.##, ConverterCulture=en-US}" Width="90" />
+                        <DataGridTextColumn Header="الدفع" Binding="{Binding PaymentMethod}" Width="85" />
+                    </DataGrid.Columns>
+                </DataGrid>
+            </Border>
+
+            <!-- Details Drawer -->
+            <Border Grid.Column="2" Style="{StaticResource CardBorderStyle}">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="8" />
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+                    <Border Grid.Row="0" Background="{StaticResource PurpleHeaderGradient}" CornerRadius="8" Padding="12,8">
+                        <TextBlock x:Name="DetailsHeaderText" Text="تفاصيل الفاتورة المحددة" Foreground="White" FontWeight="Bold" />
+                    </Border>
+                    <DataGrid x:Name="DetailsGrid" Grid.Row="2" IsReadOnly="True">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="الوجبة" Binding="{Binding ProductName}" Width="*" />
+                            <DataGridTextColumn Header="الكمية" Binding="{Binding Quantity, StringFormat=0.##, ConverterCulture=en-US}" Width="65" />
+                            <DataGridTextColumn Header="السعر" Binding="{Binding UnitPrice, StringFormat=N0, ConverterCulture=en-US}" Width="70" />
+                            <DataGridTextColumn Header="الإجمالي" Binding="{Binding LineTotal, StringFormat=N0, ConverterCulture=en-US}" Width="80" />
+                        </DataGrid.Columns>
+                    </DataGrid>
+                    <TextBlock x:Name="DetailsFooterText" Grid.Row="3" Text="اختر فاتورة لعرض أصنافها" FontWeight="Bold"
+                               Foreground="{StaticResource PurplePrimaryBrush}" Margin="0,8,0,0" />
+                </Grid>
+            </Border>
+        </Grid>
+
+        <!-- Action Buttons -->
+        <StackPanel Grid.Row="6" Orientation="Horizontal" HorizontalAlignment="Center">
+            <Button Content="عرض التفاصيل" Style="{StaticResource SecondaryButtonStyle}" Width="140" Margin="6,0" Click="ViewDetailsBtn_Click" />
+            <Button Content="طباعة" Style="{StaticResource PrimaryButtonStyle}" Width="140" Margin="6,0" Click="PrintBtn_Click" />
+            <Button Content="إعادة طباعة" Style="{StaticResource SuccessButtonStyle}" Width="140" Margin="6,0" Click="ReprintBtn_Click" />
+            <Button Content="تحديث القائمة" Style="{StaticResource SecondaryButtonStyle}" Width="130" Margin="6,0" Click="SearchBtn_Click" />
+        </StackPanel>
+    </Grid>
+</UserControl>

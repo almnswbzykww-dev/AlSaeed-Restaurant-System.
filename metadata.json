@@ -1,0 +1,6 @@
+{
+  "name": "نظام كاشير مطعم السعيد - RestaurantPOS WPF",
+  "description": "برنامج سطح مكتب متكامل لنظام Windows بتقنية C# و WPF و SQLite لإدارة مبيعات ومطعم السعيد بدون إنترنت.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

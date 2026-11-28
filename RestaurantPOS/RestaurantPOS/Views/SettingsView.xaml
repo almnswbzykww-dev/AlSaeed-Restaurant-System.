@@ -1,0 +1,303 @@
+<UserControl x:Class="RestaurantPOS.Views.SettingsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="clr-namespace:RestaurantPOS.Controls"
+             FlowDirection="RightToLeft">
+    <Grid Margin="14">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="12" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <!-- Page Banner -->
+        <controls:PageHeaderBanner Grid.Row="0" PageTitle="إعدادات النظام والنسخ الاحتياطي" IconGeometry="{StaticResource IconSettings}">
+            <controls:PageHeaderBanner.RightContent>
+                <Button x:Name="SaveSettingsHeaderBtn" Style="{StaticResource PrimaryButtonStyle}" Padding="18,6" Click="SaveSettingsBtn_Click">
+                    <StackPanel Orientation="Horizontal">
+                        <Path Data="{StaticResource IconSave}" Fill="White" Width="15" Height="15" Stretch="Uniform" Margin="0,0,8,0" />
+                        <TextBlock Text="حفظ وتطبيق تلقائي" />
+                    </StackPanel>
+                </Button>
+            </controls:PageHeaderBanner.RightContent>
+        </controls:PageHeaderBanner>
+
+        <!-- Tabbed Settings Area -->
+        <TabControl x:Name="SettingsTabs" Grid.Row="2" Background="White" BorderBrush="{StaticResource BorderBrushMain}" BorderThickness="1" Padding="10">
+            <!-- Tab 1: Restaurant Info & Media -->
+            <TabItem x:Name="RestaurantInfoTab" Header="معلومات المطعم" FontWeight="Bold" FontSize="13.5" Padding="16,8">
+                <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="8">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="1.35*" />
+                            <ColumnDefinition Width="16" />
+                            <ColumnDefinition Width="1*" />
+                        </Grid.ColumnDefinitions>
+
+                        <Border Grid.Column="0" Style="{StaticResource CardBorderStyle}">
+                            <StackPanel>
+                                <Border Background="{StaticResource PurpleHeaderGradient}" CornerRadius="8" Padding="12,8" Margin="0,0,0,14">
+                                    <TextBlock Text="البيانات الأساسية للمطعم" Foreground="White" FontWeight="Bold" FontSize="14.5" />
+                                </Border>
+
+                                <TextBlock Text="اسم المطعم:" FontWeight="SemiBold" Margin="0,0,0,4" />
+                                <TextBox x:Name="RestaurantNameBox" Margin="0,0,0,10" TextChanged="SettingField_Changed" />
+
+                                <TextBlock Text="العنوان الفرعي (أسفل اسم المطعم):" FontWeight="SemiBold" Margin="0,0,0,4" />
+                                <TextBox x:Name="SubtitleBox" Margin="0,0,0,10" TextChanged="SettingField_Changed" />
+
+                                <Grid Margin="0,0,0,10">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="1.4*" />
+                                        <ColumnDefinition Width="10" />
+                                        <ColumnDefinition Width="1*" />
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Grid.Column="0">
+                                        <TextBlock Text="العنوان:" FontWeight="SemiBold" Margin="0,0,0,4" />
+                                        <TextBox x:Name="AddressBox" TextChanged="SettingField_Changed" />
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="2">
+                                        <TextBlock Text="رقم الهاتف:" FontWeight="SemiBold" Margin="0,0,0,4" />
+                                        <TextBox x:Name="PhoneBox" TextChanged="SettingField_Changed" />
+                                    </StackPanel>
+                                </Grid>
+
+                                <Button Style="{StaticResource PrimaryButtonStyle}" Height="42" Margin="0,8,0,0" Click="SaveSettingsBtn_Click" Content="حفظ معلومات المطعم" />
+                            </StackPanel>
+                        </Border>
+
+                        <!-- Visual Preview & Logo/Hero Pickers -->
+                        <Border Grid.Column="2" Style="{StaticResource CardBorderStyle}">
+                            <StackPanel>
+                                <Border Background="{StaticResource PurpleHeaderGradient}" CornerRadius="8" Padding="12,8" Margin="0,0,0,14">
+                                    <TextBlock Text="الشعار وصورة الخلفية" Foreground="White" FontWeight="Bold" FontSize="14.5" />
+                                </Border>
+
+                                <Border Width="110" Height="110" CornerRadius="55" BorderBrush="{StaticResource PurplePrimaryBrush}" BorderThickness="2.5"
+                                        Background="White" HorizontalAlignment="Center" Margin="0,4,0,10" ClipToBounds="True">
+                                    <Image x:Name="LogoPreviewImage" Stretch="UniformToFill" />
+                                </Border>
+
+                                <TextBlock Text="شعار المطعم:" FontWeight="SemiBold" Margin="0,0,0,4" />
+                                <Grid Margin="0,0,0,12">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="8" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBox x:Name="LogoPathBox" Grid.Column="0" IsReadOnly="True" Background="#F4F1F8" />
+                                    <Button Grid.Column="2" Content="تغيير الشعار" Style="{StaticResource PrimaryButtonStyle}" Padding="14,6" Click="BrowseLogoBtn_Click" />
+                                </Grid>
+
+                                <Border Height="115" CornerRadius="8" BorderBrush="{StaticResource BorderBrushMain}" BorderThickness="1"
+                                        Margin="0,4,0,8" ClipToBounds="True">
+                                    <Image x:Name="HeroPreviewImage" Stretch="UniformToFill" />
+                                </Border>
+
+                                <TextBlock Text="صورة خلفية المطعم:" FontWeight="SemiBold" Margin="0,0,0,4" />
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="8" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBox x:Name="HeroPathBox" Grid.Column="0" IsReadOnly="True" Background="#F4F1F8" />
+                                    <Button Grid.Column="2" Content="تغيير صورة الخلفية" Style="{StaticResource PrimaryButtonStyle}" Padding="14,6" Click="BrowseHeroBtn_Click" />
+                                </Grid>
+                            </StackPanel>
+                        </Border>
+                    </Grid>
+                </ScrollViewer>
+            </TabItem>
+
+            <!-- Tab 2: Invoice Data & Printing Settings -->
+            <TabItem x:Name="InvoicesPrintTab" Header="إعدادات الفواتير والطباعة" FontWeight="Bold" FontSize="13.5" Padding="16,8">
+                <Border Style="{StaticResource CardBorderStyle}" MaxWidth="820" HorizontalAlignment="Right" Margin="8">
+                    <StackPanel>
+                        <Border Background="{StaticResource PurpleHeaderGradient}" CornerRadius="8" Padding="12,8" Margin="0,0,0,14">
+                            <TextBlock Text="بيانات الفاتورة والضريبة والطابعة الحرارية" Foreground="White" FontWeight="Bold" FontSize="14.5" />
+                        </Border>
+
+                        <Grid Margin="0,0,0,12">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="1.6*" />
+                                <ColumnDefinition Width="14" />
+                                <ColumnDefinition Width="1*" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0">
+                                <TextBlock Text="رسالة أسفل الفاتورة (تذييل الفاتورة):" FontWeight="SemiBold" Margin="0,0,0,4" />
+                                <TextBox x:Name="FooterBox" TextChanged="SettingField_Changed" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="2">
+                                <TextBlock Text="رمز العملة في الفواتير:" FontWeight="SemiBold" Margin="0,0,0,4" />
+                                <TextBox x:Name="CurrencyBox" TextChanged="SettingField_Changed" />
+                            </StackPanel>
+                        </Grid>
+
+                        <Grid Margin="0,0,0,12">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="14" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0">
+                                <CheckBox x:Name="TaxEnabledCheck" Content="تفعيل الضريبة % في الفواتير" Margin="0,0,0,6"
+                                          Checked="SettingCheck_Changed" Unchecked="SettingCheck_Changed" />
+                                <TextBox x:Name="TaxRateBox" TextChanged="SettingField_Changed" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="2">
+                                <CheckBox x:Name="DeliveryEnabledCheck" Content="تفعيل رسوم التوصيل الافتراضية" Margin="0,0,0,6"
+                                          Checked="SettingCheck_Changed" Unchecked="SettingCheck_Changed" />
+                                <TextBox x:Name="DeliveryFeeBox" TextChanged="SettingField_Changed" />
+                            </StackPanel>
+                        </Grid>
+
+                        <Grid Margin="0,0,0,10">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="1.5*" />
+                                <ColumnDefinition Width="14" />
+                                <ColumnDefinition Width="1*" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0">
+                                <TextBlock Text="الطابعة الحرارية الافتراضية:" FontWeight="SemiBold" Margin="0,0,0,4" />
+                                <ComboBox x:Name="PrinterCombo" IsEditable="True" SelectionChanged="SettingCombo_Changed" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="2">
+                                <TextBlock Text="حجم ورق الفاتورة:" FontWeight="SemiBold" Margin="0,0,0,4" />
+                                <ComboBox x:Name="PaperWidthCombo" SelectionChanged="SettingCombo_Changed">
+                                    <ComboBoxItem Content="80mm" Tag="80mm" />
+                                    <ComboBoxItem Content="58mm" Tag="58mm" />
+                                </ComboBox>
+                            </StackPanel>
+                        </Grid>
+
+                        <Border Background="#FAF7FE" BorderBrush="{StaticResource BorderBrushMain}" BorderThickness="1" CornerRadius="8" Padding="10" Margin="0,0,0,12">
+                            <StackPanel>
+                                <TextBlock Text="إدارة الطابعة واكتشاف الطابعات المتصلة (USB / شبكة / افتراضية):" FontWeight="Bold" Foreground="{StaticResource PurpleDarkBrush}" Margin="0,0,0,6" />
+                                <TextBlock x:Name="PrinterStatusText" Text="جاري فحص الطابعات..." FontSize="11.5" Foreground="{StaticResource TextMutedBrush}" TextWrapping="Wrap" Margin="0,0,0,8" />
+                                <WrapPanel>
+                                    <Button x:Name="ScanPrintersBtn" Content="البحث عن الطابعات" Style="{StaticResource SecondaryButtonStyle}" Height="34" Padding="14,4" Margin="0,0,8,4" Click="ScanPrintersBtn_Click" />
+                                    <Button x:Name="SetDefaultPrinterBtn" Content="تحديد كطابعة افتراضية" Style="{StaticResource SecondaryButtonStyle}" Height="34" Padding="14,4" Margin="0,0,8,4" Click="SetDefaultPrinterBtn_Click" />
+                                    <Button x:Name="TestPrintBtn" Content="طباعة فاتورة تجريبية" Style="{StaticResource SuccessButtonStyle}" Height="34" Padding="14,4" Margin="0,0,0,4" Click="TestPrintBtn_Click" />
+                                </WrapPanel>
+                            </StackPanel>
+                        </Border>
+
+                        <CheckBox x:Name="AutoPrintCheck" Content="طباعة تلقائية عند الضغط على حفظ الفاتورة" Margin="0,0,0,16"
+                                  Checked="SettingCheck_Changed" Unchecked="SettingCheck_Changed" />
+                        <Button Content="حفظ إعدادات الفواتير والطباعة" Style="{StaticResource PrimaryButtonStyle}" Height="42" Width="260" HorizontalAlignment="Right" Click="SaveSettingsBtn_Click" />
+                    </StackPanel>
+                </Border>
+            </TabItem>
+
+            <!-- Tab 3: Backup & Restore (PDF Backup + SQLite) -->
+            <TabItem x:Name="BackupTab" Header="النسخ الاحتياطي والاستعادة" FontWeight="Bold" FontSize="13.5" Padding="16,8">
+                <Border Style="{StaticResource CardBorderStyle}" MaxWidth="640" HorizontalAlignment="Right" Margin="8">
+                    <StackPanel>
+                        <Border Background="{StaticResource PurpleHeaderGradient}" CornerRadius="8" Padding="12,8" Margin="0,0,0,14">
+                            <TextBlock Text="النسخ الاحتياطي (ملف PDF وقاعدة البيانات المحلية)" Foreground="White" FontWeight="Bold" FontSize="14.5" />
+                        </Border>
+                        <TextBlock Text="احفظ نسخة احتياطية كاملة من بيانات المطعم والأصناف والفواتير في ملف PDF قابل للطباعة والأرشفة، مع إمكانية حفظ واستعادة قاعدة البيانات المحلية (SQLite)."
+                                   TextWrapping="Wrap" Foreground="{StaticResource TextMutedBrush}" Margin="0,0,0,16" />
+
+                        <Button Content="حفظ نسخة احتياطية في ملف PDF" Style="{StaticResource PrimaryButtonStyle}" Height="46" Margin="0,0,0,10" Click="BackupPdfBtn_Click" />
+                        <Button Content="نسخ احتياطي لقاعدة البيانات (.db)" Style="{StaticResource SuccessButtonStyle}" Height="42" Margin="0,0,0,10" Click="BackupBtn_Click" />
+                        <Button Content="حفظ قاعدة البيانات (.db) في مسار مخصص..." Style="{StaticResource SecondaryButtonStyle}" Height="40" Margin="0,0,0,10" Click="BackupCustomBtn_Click" />
+                        <Button Content="استعادة نسخة قاعدة بيانات (.db) سابقة" Style="{StaticResource SecondaryButtonStyle}" Height="42" Margin="0,0,0,12" Click="RestoreBtn_Click" />
+
+                        <Border BorderBrush="#F5B7BD" BorderThickness="1" CornerRadius="8" Background="#FDECEC" Padding="10">
+                            <StackPanel>
+                                <TextBlock Text="بدء العمل ببيانات جديدة:" FontWeight="Bold" Foreground="#B41D2D" Margin="0,0,0,4" />
+                                <TextBlock Text="يقوم هذا الزر بمسح كل الأصناف والفواتير والمصروفات والمشتريات والمخزون والعملاء المضافين مسبقاً مع الإبقاء على حسابات الدخول وإعدادات المطعم."
+                                           TextWrapping="Wrap" FontSize="11.5" Foreground="#7A1822" Margin="0,0,0,8" />
+                                <Button x:Name="ClearAllDataBtn" Content="مسح كل البيانات المضافة مسبقاً" Style="{StaticResource DangerButtonStyle}" Height="44" Click="ClearAllDataBtn_Click" />
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </Border>
+            </TabItem>
+
+            <!-- Tab 4: Admin Account & Cashier Permissions / Current User Password -->
+            <TabItem x:Name="ChangePasswordTab" Header="مدير النظام وصلاحيات الكاشير" FontWeight="Bold" FontSize="13.5" Padding="16,8">
+                <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="8">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="1*" />
+                            <ColumnDefinition Width="16" />
+                            <ColumnDefinition Width="1.15*" />
+                        </Grid.ColumnDefinitions>
+
+                        <Border Grid.Column="0" Style="{StaticResource CardBorderStyle}" VerticalAlignment="Top">
+                            <StackPanel>
+                                <Border Background="{StaticResource PurpleHeaderGradient}" CornerRadius="8" Padding="12,8" Margin="0,0,0,14">
+                                    <TextBlock x:Name="PasswordCardTitleText" Text="بيانات مدير النظام وكلمة المرور" Foreground="White" FontWeight="Bold" FontSize="14.5" />
+                                </Border>
+
+                                <StackPanel x:Name="AdminAccountFields">
+                                    <TextBlock Text="اسم الدخول لمدير النظام:" FontWeight="SemiBold" Margin="0,0,0,4" />
+                                    <TextBox x:Name="AdminUsernameBox" Margin="0,0,0,10" />
+
+                                    <TextBlock Text="الاسم الكامل لمدير النظام:" FontWeight="SemiBold" Margin="0,0,0,4" />
+                                    <TextBox x:Name="AdminDisplayNameBox" Margin="0,0,0,10" />
+
+                                    <Border Height="1" Background="{StaticResource BorderBrushMain}" Margin="0,2,0,10" />
+                                    <TextBlock Text="تغيير كلمة المرور (اختياري عند تعديل الاسم فقط):" FontWeight="Bold" FontSize="12" Foreground="{StaticResource PurpleDarkBrush}" Margin="0,0,0,8" />
+                                </StackPanel>
+
+                                <TextBlock Text="كلمة المرور الحالية:" FontWeight="SemiBold" Margin="0,0,0,4" />
+                                <PasswordBox x:Name="CurrentPassBox" Margin="0,0,0,10" />
+
+                                <TextBlock Text="كلمة المرور الجديدة:" FontWeight="SemiBold" Margin="0,0,0,4" />
+                                <PasswordBox x:Name="NewPassBox" Margin="0,0,0,10" />
+
+                                <TextBlock Text="تأكيد كلمة المرور الجديدة:" FontWeight="SemiBold" Margin="0,0,0,4" />
+                                <PasswordBox x:Name="ConfirmPassBox" Margin="0,0,0,16" />
+
+                                <Button x:Name="ChangePasswordSubmitBtn" Content="حفظ بيانات مدير النظام" Style="{StaticResource PrimaryButtonStyle}" Height="42" Click="ChangePasswordBtn_Click" />
+                            </StackPanel>
+                        </Border>
+
+                        <!-- Cashier Permissions Management (Admin Only) -->
+                        <Border x:Name="CashierPermissionsCard" Grid.Column="2" Style="{StaticResource CardBorderStyle}" VerticalAlignment="Top">
+                            <StackPanel>
+                                <Border Background="{StaticResource PurpleHeaderGradient}" CornerRadius="8" Padding="12,8" Margin="0,0,0,12">
+                                    <TextBlock Text="صلاحيات الكاشير" Foreground="White" FontWeight="Bold" FontSize="14.5" />
+                                </Border>
+
+                                <TextBlock Text="حدد الشاشات والأقسام التي يُسمح لحساب الكاشير بالوصول إليها في القائمة الجانبية:"
+                                           TextWrapping="Wrap" Foreground="{StaticResource TextMutedBrush}" FontSize="12.5" Margin="0,0,0,10" />
+
+                                <WrapPanel Margin="0,0,0,10">
+                                    <Button Content="تحديد الكل" Style="{StaticResource SecondaryButtonStyle}" Height="32" Padding="12,4" Margin="0,0,8,0" Click="SelectAllPermsBtn_Click" />
+                                    <Button Content="الافتراضي" Style="{StaticResource SecondaryButtonStyle}" Height="32" Padding="12,4" Click="ResetDefaultPermsBtn_Click" />
+                                </WrapPanel>
+
+                                <Border Background="#FAF7FE" BorderBrush="{StaticResource BorderBrushMain}" BorderThickness="1" CornerRadius="8" Padding="10" Margin="0,0,0,14">
+                                    <UniformGrid x:Name="CashierPermissionsGrid" Columns="2">
+                                        <CheckBox Content="الرئيسية" Tag="Dashboard" Margin="4,6" FontWeight="SemiBold" />
+                                        <CheckBox Content="الفواتير (شاشة الكاشير)" Tag="Cashier" Margin="4,6" FontWeight="SemiBold" />
+                                        <CheckBox Content="سجل الفواتير" Tag="Invoices" Margin="4,6" FontWeight="SemiBold" />
+                                        <CheckBox Content="الأصناف" Tag="Products" Margin="4,6" FontWeight="SemiBold" />
+                                        <CheckBox Content="التصنيفات" Tag="Categories" Margin="4,6" FontWeight="SemiBold" />
+                                        <CheckBox Content="المبيعات" Tag="Sales" Margin="4,6" FontWeight="SemiBold" />
+                                        <CheckBox Content="التقارير" Tag="Reports" Margin="4,6" FontWeight="SemiBold" />
+                                        <CheckBox Content="المصروفات" Tag="Expenses" Margin="4,6" FontWeight="SemiBold" />
+                                        <CheckBox Content="المشتريات" Tag="Purchases" Margin="4,6" FontWeight="SemiBold" />
+                                        <CheckBox Content="المخزون" Tag="Inventory" Margin="4,6" FontWeight="SemiBold" />
+                                        <CheckBox Content="العملاء" Tag="Customers" Margin="4,6" FontWeight="SemiBold" />
+                                        <CheckBox Content="الموردون" Tag="Suppliers" Margin="4,6" FontWeight="SemiBold" />
+                                        <CheckBox Content="الورديات" Tag="Shifts" Margin="4,6" FontWeight="SemiBold" />
+                                        <CheckBox Content="المستخدمون" Tag="Users" Margin="4,6" FontWeight="SemiBold" />
+                                        <CheckBox Content="الإعدادات" Tag="Settings" Margin="4,6" FontWeight="SemiBold" />
+                                    </UniformGrid>
+                                </Border>
+
+                                <Button x:Name="SavePermissionsBtn" Content="حفظ الصلاحيات" Style="{StaticResource PrimaryButtonStyle}" Height="42" Click="SavePermissionsBtn_Click" />
+                            </StackPanel>
+                        </Border>
+                    </Grid>
+                </ScrollViewer>
+            </TabItem>
+        </TabControl>
+    </Grid>
+</UserControl>

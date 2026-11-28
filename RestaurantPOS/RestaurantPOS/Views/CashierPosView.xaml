@@ -1,0 +1,447 @@
+<UserControl x:Class="RestaurantPOS.Views.CashierPosView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             FlowDirection="RightToLeft">
+    <Grid Margin="10">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="1.35*" />
+            <RowDefinition Height="10" />
+            <RowDefinition Height="Auto" MinHeight="215" />
+        </Grid.RowDefinitions>
+
+        <!-- Row 0: Upper Split (RTL Right: تفاصيل الفاتورة | Visual Left: بحث عن وجبة) -->
+        <Grid Grid.Row="0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="1.45*" />
+                <ColumnDefinition Width="10" />
+                <ColumnDefinition Width="1*" />
+            </Grid.ColumnDefinitions>
+
+            <!-- Column 0 (RTL Right): تفاصيل الفاتورة (6 Columns: م | الوجبة | الكمية | السعر | الخصم | الإجمالي) -->
+            <Border Grid.Column="0" Style="{StaticResource CardBorderStyle}" Padding="0" ClipToBounds="True"
+                    BorderBrush="#4A1C72" BorderThickness="2">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="38" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+
+                    <Border Grid.Row="0" Background="{StaticResource PurpleHeaderGradient}" Padding="14,0"
+                            BorderBrush="#4A1C72" BorderThickness="0,0,0,1.5">
+                        <Grid>
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center" HorizontalAlignment="Right">
+                                <Path Data="{StaticResource IconPurchases}" Fill="White" Width="16" Height="16" Stretch="Uniform" Margin="0,0,8,0" />
+                                <TextBlock Text="تفاصيل الفاتورة" Foreground="White" FontWeight="Bold" FontSize="14.5" VerticalAlignment="Center" />
+                            </StackPanel>
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center" HorizontalAlignment="Left">
+                                <Button x:Name="OrderTypeBadgeBtn" Click="OrderTypeBadgeBtn_Click"
+                                        Background="#2E1147" BorderBrush="#F2C94C" BorderThickness="1"
+                                        Padding="8,2" Margin="0,0,10,0" Cursor="Hand" ToolTip="اضغط للتبديل بين محلي وسفري">
+                                    <TextBlock x:Name="OrderTypeBadgeText" Text="نوع الطلب: محلي"
+                                               Foreground="White" FontWeight="Bold" FontSize="11.5" />
+                                </Button>
+                                <TextBlock x:Name="InvoiceNumberBadgeText" Text="رقم الفاتورة: 000001"
+                                           Foreground="#F2C94C" FontWeight="Bold" FontSize="12.5"
+                                           VerticalAlignment="Center" />
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+
+                    <DataGrid x:Name="InvoiceItemsGrid" Grid.Row="1" IsReadOnly="True"
+                              BorderThickness="0" GridLinesVisibility="All"
+                              HorizontalGridLinesBrush="#8D68BA" VerticalGridLinesBrush="#8D68BA">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="م" Binding="{Binding RowNumber}" Width="50" />
+                            <DataGridTemplateColumn Header="الوجبة" Width="*">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center" HorizontalAlignment="Left">
+                                            <Border Width="22" Height="22" CornerRadius="11" Margin="0,0,7,0"
+                                                    Background="{Binding IconBgBrush}" BorderBrush="{Binding IconBorderBrush}" BorderThickness="1">
+                                                <Path Data="{Binding IconGeometry}" Fill="{Binding IconBrush}"
+                                                      Width="12" Height="12" Stretch="Uniform"
+                                                      HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                            </Border>
+                                            <TextBlock Text="{Binding ProductName}" FontWeight="SemiBold"
+                                                       Foreground="{StaticResource TextDarkBrush}" VerticalAlignment="Center" />
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                            <DataGridTextColumn Header="الكمية" Binding="{Binding Quantity, StringFormat=0.##, ConverterCulture=en-US}" Width="75" />
+                            <DataGridTextColumn Header="السعر" Binding="{Binding UnitPrice, StringFormat=N0, ConverterCulture=en-US}" Width="85" />
+                            <DataGridTextColumn Header="الخصم" Binding="{Binding DiscountAmount, StringFormat=N0, ConverterCulture=en-US}" Width="75" />
+                            <DataGridTextColumn Header="الإجمالي" Binding="{Binding LineTotal, StringFormat=N0, ConverterCulture=en-US}" Width="95" />
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </Grid>
+            </Border>
+
+            <!-- Column 2 (Visual Left): بحث عن وجبة -->
+            <Border Grid.Column="2" Style="{StaticResource CardBorderStyle}" Padding="0" ClipToBounds="True"
+                    BorderBrush="#5B2889" BorderThickness="1.5">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="38" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+
+                    <Border Grid.Row="0" Background="{StaticResource PurpleHeaderGradient}" Padding="14,0">
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center" HorizontalAlignment="Center">
+                            <Path Data="{StaticResource IconSearch}" Fill="White" Width="15" Height="15" Stretch="Uniform" Margin="0,0,8,0" />
+                            <TextBlock Text="بحث عن وجبة" Foreground="White" FontWeight="Bold" FontSize="14.5" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Search Box + Purple Search Button -->
+                    <Grid Grid.Row="1" Margin="10,8,10,6">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="6" />
+                            <ColumnDefinition Width="38" />
+                        </Grid.ColumnDefinitions>
+                        <TextBox x:Name="SearchProductBox" Grid.Column="0" MinHeight="34"
+                                 TextChanged="SearchProductBox_TextChanged"
+                                 PreviewKeyDown="SearchProductBox_PreviewKeyDown"
+                                 ToolTip="اكتب اسم الوجبة ..." />
+                        <Button Grid.Column="2" Style="{StaticResource PrimaryButtonStyle}" MinHeight="34" Padding="0"
+                                Click="SearchQuickBtn_Click" ToolTip="بحث">
+                            <Path Data="{StaticResource IconSearch}" Fill="White" Width="16" Height="16" Stretch="Uniform" />
+                        </Button>
+                    </Grid>
+
+                    <!-- Scrollable Meal List with Icon, Name, and Price -->
+                    <ListBox x:Name="QuickProductsList" Grid.Row="2" Margin="10,0,10,10"
+                             BorderBrush="#7446A8" BorderThickness="1.5"
+                             Background="White" ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                             MouseDoubleClick="QuickProductsList_MouseDoubleClick"
+                             SelectionChanged="QuickProductsList_SelectionChanged">
+                        <ListBox.ItemContainerStyle>
+                            <Style TargetType="ListBoxItem">
+                                <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                                <Setter Property="Padding" Value="0" />
+                                <Setter Property="Margin" Value="0" />
+                                <Setter Property="Cursor" Value="Hand" />
+                                <EventSetter Event="PreviewMouseLeftButtonUp" Handler="QuickProductItem_PreviewMouseLeftButtonUp" />
+                                <Style.Triggers>
+                                    <Trigger Property="IsSelected" Value="True">
+                                        <Setter Property="Background" Value="#DDD0F0" />
+                                    </Trigger>
+                                </Style.Triggers>
+                            </Style>
+                        </ListBox.ItemContainerStyle>
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <Border BorderBrush="#B79AD9" BorderThickness="0,0,0,1" Padding="10,7">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="36" />
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+
+                                        <Border Grid.Column="0" Width="30" Height="30" CornerRadius="15"
+                                                Background="{Binding IconBgBrush}" BorderBrush="{Binding IconBorderBrush}" BorderThickness="1.2">
+                                            <Path Data="{Binding IconGeometry}" Fill="{Binding IconBrush}"
+                                                  Width="15" Height="15" Stretch="Uniform"
+                                                  HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                        </Border>
+
+                                        <TextBlock Grid.Column="1" Text="{Binding Name}" FontWeight="Bold" FontSize="13.5"
+                                                   Foreground="{StaticResource TextDarkBrush}" VerticalAlignment="Center" Margin="10,0" />
+
+                                        <TextBlock Grid.Column="2" Text="{Binding Price, StringFormat=N0, ConverterCulture=en-US}" FontWeight="Bold" FontSize="14"
+                                                   Foreground="{StaticResource PurpleDarkBrush}" VerticalAlignment="Center" />
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                </Grid>
+            </Border>
+        </Grid>
+
+        <!-- Row 2: Lower 3-Panel Split (Right: طرق الدفع | Center: Totals Summary | Left: 2x3 + 1 Action Pad) -->
+        <Grid Grid.Row="2">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="1.05*" />
+                <ColumnDefinition Width="10" />
+                <ColumnDefinition Width="0.82*" />
+                <ColumnDefinition Width="10" />
+                <ColumnDefinition Width="1.15*" />
+            </Grid.ColumnDefinitions>
+
+            <!-- Column 0 (RTL Right): طرق الدفع -->
+            <Border Grid.Column="0" Style="{StaticResource CardBorderStyle}" Padding="0" ClipToBounds="True"
+                    BorderBrush="#5B2889" BorderThickness="1.5">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="36" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+
+                    <Border Grid.Row="0" Background="{StaticResource PurpleHeaderGradient}" Padding="14,0">
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center" HorizontalAlignment="Center">
+                            <Path Data="{StaticResource IconCard}" Fill="White" Width="16" Height="16" Stretch="Uniform" Margin="0,0,8,0" />
+                            <TextBlock Text="طرق الدفع" Foreground="White" FontWeight="Bold" FontSize="14" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Border>
+
+                    <Grid Grid.Row="1" Margin="10">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="*" />
+                            <RowDefinition Height="8" />
+                            <RowDefinition Height="34" />
+                            <RowDefinition Height="6" />
+                            <RowDefinition Height="34" />
+                        </Grid.RowDefinitions>
+
+                        <!-- 4 Large Visual Payment Method Tiles -->
+                        <UniformGrid Grid.Row="0" Columns="4">
+                            <Button x:Name="PayCashBtn" Style="{StaticResource PrimaryButtonStyle}" Margin="2,0" Padding="4"
+                                    Click="PaymentTile_Click" Tag="نقدي">
+                                <StackPanel HorizontalAlignment="Center">
+                                    <Path Data="{StaticResource IconCash}" Fill="White" Width="20" Height="20" Stretch="Uniform" Margin="0,0,0,4" />
+                                    <TextBlock Text="نقدي" FontSize="12.5" FontWeight="Bold" HorizontalAlignment="Center" />
+                                </StackPanel>
+                            </Button>
+                            <Button x:Name="PayTransferBtn" Style="{StaticResource SecondaryButtonStyle}" Margin="2,0" Padding="4"
+                                    Click="PaymentTile_Click" Tag="تحويل">
+                                <StackPanel HorizontalAlignment="Center">
+                                    <Path Data="{StaticResource IconTransfer}" Fill="{StaticResource PurpleDarkBrush}" Width="20" Height="20" Stretch="Uniform" Margin="0,0,0,4" />
+                                    <TextBlock Text="تحويل" FontSize="12.5" FontWeight="Bold" Foreground="{StaticResource TextDarkBrush}" HorizontalAlignment="Center" />
+                                </StackPanel>
+                            </Button>
+                            <Button x:Name="PayBankBtn" Style="{StaticResource SecondaryButtonStyle}" Margin="2,0" Padding="4"
+                                    Click="PaymentTile_Click" Tag="بنك / شبكة">
+                                <StackPanel HorizontalAlignment="Center">
+                                    <Path Data="{StaticResource IconBank}" Fill="{StaticResource PurpleDarkBrush}" Width="20" Height="20" Stretch="Uniform" Margin="0,0,0,4" />
+                                    <TextBlock Text="بنك / شبكة" FontSize="11.5" FontWeight="Bold" Foreground="{StaticResource TextDarkBrush}" HorizontalAlignment="Center" />
+                                </StackPanel>
+                            </Button>
+                            <Button x:Name="PayCreditBtn" Style="{StaticResource SecondaryButtonStyle}" Margin="2,0" Padding="4"
+                                    Click="PaymentTile_Click" Tag="آجل">
+                                <StackPanel HorizontalAlignment="Center">
+                                    <Path Data="{StaticResource IconCustomers}" Fill="{StaticResource PurpleDarkBrush}" Width="20" Height="20" Stretch="Uniform" Margin="0,0,0,4" />
+                                    <TextBlock Text="آجل" FontSize="12.5" FontWeight="Bold" Foreground="{StaticResource TextDarkBrush}" HorizontalAlignment="Center" />
+                                </StackPanel>
+                            </Button>
+                        </UniformGrid>
+
+                        <!-- Paid Input -->
+                        <Grid Grid.Row="2">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="78" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Grid.Column="0" Text="المدفوع :" FontWeight="Bold" FontSize="13.5" VerticalAlignment="Center" />
+                            <TextBox x:Name="PaidAmountBox" Grid.Column="1" Text="0" FontWeight="Bold" FontSize="14.5"
+                                     HorizontalContentAlignment="Center" MinHeight="32" TextChanged="PaidAmountBox_TextChanged" />
+                        </Grid>
+
+                        <!-- Remaining / Change Box -->
+                        <Grid Grid.Row="4">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="78" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock x:Name="ChangeLabelText" Grid.Column="0" Text="المتبقي :" FontWeight="Bold" FontSize="13.5" VerticalAlignment="Center" />
+                            <Border x:Name="ChangeBoxBorder" Grid.Column="1" Background="#D9F2DC" BorderBrush="#A5D9AC"
+                                    BorderThickness="1" CornerRadius="6">
+                                <TextBlock x:Name="RemainingOrChangeText" Text="0" FontWeight="Bold" FontSize="15"
+                                           Foreground="#145A28" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            </Border>
+                        </Grid>
+                    </Grid>
+                </Grid>
+            </Border>
+
+            <!-- Column 2 (Center): Totals Summary Card -->
+            <Border Grid.Column="2" Style="{StaticResource CardBorderStyle}" Padding="12"
+                    BorderBrush="#4A1C72" BorderThickness="2">
+                <Grid VerticalAlignment="Stretch">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="42" />
+                    </Grid.RowDefinitions>
+
+                    <Border Grid.Row="0" BorderBrush="#8D68BA" BorderThickness="0,0,0,1.2" Padding="4,0">
+                        <Grid>
+                            <TextBlock Text="الإجمالي :" FontWeight="Bold" FontSize="14" VerticalAlignment="Center" HorizontalAlignment="Right" />
+                            <TextBlock x:Name="SubTotalText" Text="0" FontWeight="Bold" FontSize="16"
+                                       Foreground="{StaticResource TextDarkBrush}" VerticalAlignment="Center" HorizontalAlignment="Left" />
+                        </Grid>
+                    </Border>
+
+                    <Border Grid.Row="1" BorderBrush="#8D68BA" BorderThickness="0,0,0,1.2" Padding="4,0">
+                        <Grid>
+                            <TextBlock Text="الخصم :" FontWeight="Bold" FontSize="14" VerticalAlignment="Center" HorizontalAlignment="Right" />
+                            <TextBox x:Name="InvoiceDiscountBox" Text="0" Width="90" MinHeight="28" FontWeight="Bold" FontSize="15"
+                                     HorizontalAlignment="Left" HorizontalContentAlignment="Left" VerticalAlignment="Center"
+                                     BorderThickness="1" BorderBrush="#8D68BA" TextChanged="TotalsInput_TextChanged" />
+                        </Grid>
+                    </Border>
+
+                    <Border Grid.Row="2" BorderBrush="#8D68BA" BorderThickness="0,0,0,1.2" Padding="4,0">
+                        <Grid>
+                            <TextBlock x:Name="TaxLabelText" Text="الضريبة (15%) :" FontWeight="Bold" FontSize="14" VerticalAlignment="Center" HorizontalAlignment="Right" />
+                            <TextBlock x:Name="TaxText" Text="0" FontWeight="Bold" FontSize="16"
+                                       Foreground="{StaticResource TextDarkBrush}" VerticalAlignment="Center" HorizontalAlignment="Left" />
+                        </Grid>
+                    </Border>
+
+                    <!-- Purple Gradient Net Total Row -->
+                    <Border Grid.Row="3" Background="{StaticResource PurpleHeaderGradient}" CornerRadius="8" Padding="14,0" Margin="0,6,0,0">
+                        <Grid>
+                            <TextBlock Text="الصافي :" Foreground="White" FontWeight="Bold" FontSize="15" VerticalAlignment="Center" HorizontalAlignment="Right" />
+                            <TextBlock x:Name="NetTotalText" Text="0" Foreground="White" FontWeight="Bold" FontSize="18" VerticalAlignment="Center" HorizontalAlignment="Left" />
+                        </Grid>
+                    </Border>
+                </Grid>
+            </Border>
+
+            <!-- Column 4 (Visual Left): 2x3 + 1 Action Buttons Pad -->
+            <Border Grid.Column="4" Style="{StaticResource CardBorderStyle}" Padding="10"
+                    BorderBrush="#5B2889" BorderThickness="1.5">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="6" />
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="6" />
+                        <RowDefinition Height="44" />
+                    </Grid.RowDefinitions>
+
+                    <!-- Row 0: Add | Print Invoice | Save & Print -->
+                    <UniformGrid Grid.Row="0" Columns="3">
+                        <Button Style="{StaticResource PrimaryButtonStyle}" Margin="3,0" Padding="4" Click="AddItemButton_Click">
+                            <StackPanel HorizontalAlignment="Center">
+                                <Path Data="{StaticResource IconPlus}" Fill="White" Width="17" Height="17" Stretch="Uniform" Margin="0,0,0,3" />
+                                <TextBlock Text="إضافة صنف" FontSize="12" HorizontalAlignment="Center" />
+                            </StackPanel>
+                        </Button>
+                        <Button Style="{StaticResource PrimaryButtonStyle}" Margin="3,0" Padding="4" Click="PrintCurrentButton_Click">
+                            <StackPanel HorizontalAlignment="Center">
+                                <Path Data="{StaticResource IconPrint}" Fill="White" Width="17" Height="17" Stretch="Uniform" Margin="0,0,0,3" />
+                                <TextBlock Text="طباعة الفاتورة" FontSize="12" HorizontalAlignment="Center" />
+                            </StackPanel>
+                        </Button>
+                        <Button Style="{StaticResource PrimaryButtonStyle}" Margin="3,0" Padding="4" Click="SaveAndPrintButton_Click">
+                            <StackPanel HorizontalAlignment="Center">
+                                <Path Data="{StaticResource IconSave}" Fill="White" Width="17" Height="17" Stretch="Uniform" Margin="0,0,0,3" />
+                                <TextBlock Text="حفظ وطباعة" FontSize="12" HorizontalAlignment="Center" />
+                            </StackPanel>
+                        </Button>
+                    </UniformGrid>
+
+                    <!-- Row 2: New Invoice | Delete Item | Update Qty -->
+                    <UniformGrid Grid.Row="2" Columns="3">
+                        <Button Style="{StaticResource PrimaryButtonStyle}" Margin="3,0" Padding="4" Click="NewInvoiceButton_Click">
+                            <StackPanel HorizontalAlignment="Center">
+                                <Path Data="{StaticResource IconInvoices}" Fill="White" Width="17" Height="17" Stretch="Uniform" Margin="0,0,0,3" />
+                                <TextBlock Text="فاتورة جديدة" FontSize="12" HorizontalAlignment="Center" />
+                            </StackPanel>
+                        </Button>
+                        <Button Style="{StaticResource PrimaryButtonStyle}" Margin="3,0" Padding="4" Click="RemoveItemButton_Click">
+                            <StackPanel HorizontalAlignment="Center">
+                                <Path Data="{StaticResource IconDelete}" Fill="White" Width="17" Height="17" Stretch="Uniform" Margin="0,0,0,3" />
+                                <TextBlock Text="حذف الصنف" FontSize="12" HorizontalAlignment="Center" />
+                            </StackPanel>
+                        </Button>
+                        <Button Style="{StaticResource PrimaryButtonStyle}" Margin="3,0" Padding="4" Click="UpdateQtyButton_Click">
+                            <StackPanel HorizontalAlignment="Center">
+                                <Path Data="{StaticResource IconEdit}" Fill="White" Width="17" Height="17" Stretch="Uniform" Margin="0,0,0,3" />
+                                <TextBlock Text="تعديل الكمية" FontSize="12" HorizontalAlignment="Center" />
+                            </StackPanel>
+                        </Button>
+                    </UniformGrid>
+
+                    <!-- Row 4: Search Invoice -->
+                    <Button Grid.Row="4" Style="{StaticResource PrimaryButtonStyle}" Margin="3,0" Click="SearchInvoiceButton_Click">
+                        <StackPanel Orientation="Horizontal">
+                            <Path Data="{StaticResource IconSearch}" Fill="White" Width="15" Height="15" Stretch="Uniform" Margin="0,0,6,0" />
+                            <TextBlock Text="البحث عن فاتورة" FontSize="12.5" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Button>
+                </Grid>
+            </Border>
+        </Grid>
+
+        <!-- Order Type Choice Overlay (سفري / محلي) when clicking any meal -->
+        <Grid x:Name="OrderTypeOverlay" Grid.RowSpan="3" Background="#80000000" Visibility="Collapsed" Panel.ZIndex="99">
+            <Border Background="#FAF7FE" BorderBrush="{StaticResource PurplePrimaryBrush}" BorderThickness="2"
+                    CornerRadius="14" Width="360" HorizontalAlignment="Center" VerticalAlignment="Center" Padding="0">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="42" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+
+                    <Border Grid.Row="0" Background="{StaticResource PurpleHeaderGradient}" CornerRadius="11,11,0,0" Padding="14,0">
+                        <Grid>
+                            <TextBlock Text="تحديد نوع الطلب للوجبة" Foreground="White" FontWeight="Bold" FontSize="14"
+                                       VerticalAlignment="Center" HorizontalAlignment="Right" />
+                            <Button Content="✕" Width="28" Height="24" HorizontalAlignment="Left" VerticalAlignment="Center"
+                                    Background="#D63344" Foreground="White" BorderThickness="0" FontWeight="Bold"
+                                    Click="CancelOrderTypeBtn_Click" />
+                        </Grid>
+                    </Border>
+
+                    <StackPanel Grid.Row="1" Margin="18">
+                        <Border Background="White" BorderBrush="#B79AD9" BorderThickness="1.5" CornerRadius="8" Padding="12,10" Margin="0,0,0,14">
+                            <StackPanel HorizontalAlignment="Center">
+                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                                    <Border x:Name="PendingMealIconBorder" Width="30" Height="30" CornerRadius="15" Margin="0,0,8,0"
+                                            Background="#EFEAF8" BorderBrush="#A78BFA" BorderThickness="1.2">
+                                        <Path x:Name="PendingMealIconPath" Data="{StaticResource MealIconPlate}" Fill="#5B2889"
+                                              Width="15" Height="15" Stretch="Uniform"
+                                              HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                    </Border>
+                                    <TextBlock x:Name="PendingMealNameText" Text="اسم الوجبة" FontSize="16" FontWeight="Bold"
+                                               Foreground="{StaticResource PurpleDarkBrush}" VerticalAlignment="Center" />
+                                </StackPanel>
+                                <TextBlock x:Name="PendingMealPriceText" Text="السعر: 0" FontSize="13" FontWeight="SemiBold"
+                                           Foreground="#65577A" HorizontalAlignment="Center" Margin="0,4,0,0" />
+                            </StackPanel>
+                        </Border>
+
+                        <TextBlock Text="اختر نوع الطلب:" FontSize="13.5" FontWeight="Bold"
+                                   Foreground="{StaticResource TextDarkBrush}" HorizontalAlignment="Center" Margin="0,0,0,10" />
+
+                        <Grid Margin="0,0,0,12">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="12" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+
+                            <Button Grid.Column="0" Height="64" Background="#C2410C" Foreground="White"
+                                    BorderBrush="#F59E0B" BorderThickness="1.5" FontWeight="Bold" FontSize="16"
+                                    Cursor="Hand" Click="ChooseTakeawayBtn_Click">
+                                <StackPanel HorizontalAlignment="Center">
+                                    <Path Data="{StaticResource IconPurchases}" Fill="White" Width="20" Height="20" Stretch="Uniform" Margin="0,0,0,4" />
+                                    <TextBlock Text="سفري" HorizontalAlignment="Center" />
+                                </StackPanel>
+                            </Button>
+
+                            <Button Grid.Column="2" Height="64" Background="#1B7A43" Foreground="White"
+                                    BorderBrush="#34D399" BorderThickness="1.5" FontWeight="Bold" FontSize="16"
+                                    Cursor="Hand" Click="ChooseDineInBtn_Click">
+                                <StackPanel HorizontalAlignment="Center">
+                                    <Path Data="{StaticResource IconProducts}" Fill="White" Width="20" Height="20" Stretch="Uniform" Margin="0,0,0,4" />
+                                    <TextBlock Text="محلي" HorizontalAlignment="Center" />
+                                </StackPanel>
+                            </Button>
+                        </Grid>
+
+                        <Button Content="إلغاء" Style="{StaticResource SecondaryButtonStyle}" Height="34"
+                                Click="CancelOrderTypeBtn_Click" />
+                    </StackPanel>
+                </Grid>
+            </Border>
+        </Grid>
+    </Grid>
+</UserControl>

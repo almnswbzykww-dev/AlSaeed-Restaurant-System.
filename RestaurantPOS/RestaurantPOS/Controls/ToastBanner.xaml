@@ -1,0 +1,11 @@
+<UserControl x:Class="RestaurantPOS.Controls.ToastBanner"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Visibility="Collapsed"
+             FlowDirection="RightToLeft">
+    <Border x:Name="ToastBorder" CornerRadius="8" Padding="18,10" Margin="16"
+            HorizontalAlignment="Center" VerticalAlignment="Top"
+            Background="{StaticResource SuccessBrush}" Effect="{StaticResource ButtonShadow}">
+        <TextBlock x:Name="ToastMessageText" Text="" Foreground="White" FontWeight="Bold" FontSize="14" />
+    </Border>
+</UserControl>

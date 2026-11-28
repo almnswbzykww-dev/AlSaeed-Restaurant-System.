@@ -1,0 +1,136 @@
+<UserControl x:Class="RestaurantPOS.Views.CustomersView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="clr-namespace:RestaurantPOS.Controls"
+             FlowDirection="RightToLeft">
+    <Grid Margin="14">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="12" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <controls:PageHeaderBanner Grid.Row="0" PageTitle="إدارة العملاء" IconGeometry="{StaticResource IconCustomers}">
+            <controls:PageHeaderBanner.RightContent>
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock Text="بحث فوري:" FontWeight="Bold" VerticalAlignment="Center" Margin="0,0,8,0" />
+                    <TextBox x:Name="SearchBox" Width="260" ToolTip="بحث باسم العميل أو رقم الجوال" TextChanged="SearchBox_TextChanged" />
+                </StackPanel>
+            </controls:PageHeaderBanner.RightContent>
+        </controls:PageHeaderBanner>
+
+        <Grid Grid.Row="2">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="1.65*" />
+                <ColumnDefinition Width="14" />
+                <ColumnDefinition Width="1*" />
+            </Grid.ColumnDefinitions>
+
+            <!-- Left Column: Customers List (Top) + Customer Statement on Click (Bottom) -->
+            <Grid Grid.Column="0">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="1*" />
+                    <RowDefinition Height="12" />
+                    <RowDefinition Height="1.15*" />
+                </Grid.RowDefinitions>
+
+                <Border Grid.Row="0" Style="{StaticResource CardBorderStyle}">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="6" />
+                            <RowDefinition Height="*" />
+                        </Grid.RowDefinitions>
+                        <TextBlock Grid.Row="0" Text="اضغط على اسم أي عميل لعرض كشف حسابه التفصيلي:" FontWeight="Bold" FontSize="12.5" Foreground="{StaticResource PurplePrimaryBrush}" />
+                        <DataGrid x:Name="CustomersGrid" Grid.Row="2" IsReadOnly="True" SelectionChanged="CustomersGrid_SelectionChanged">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="م" Binding="{Binding CustomerId}" Width="50" />
+                                <DataGridTextColumn Header="اسم العميل" Binding="{Binding Name}" Width="1.4*" />
+                                <DataGridTextColumn Header="رقم الهاتف" Binding="{Binding Phone}" Width="110" />
+                                <DataGridTextColumn Header="العنوان" Binding="{Binding Address}" Width="1*" />
+                                <DataGridTextColumn Header="الفواتير" Binding="{Binding InvoiceCount}" Width="68" />
+                                <DataGridTextColumn Header="إجمالي المبيعات" Binding="{Binding TotalSales, StringFormat=N2, ConverterCulture=en-US}" Width="105" />
+                                <DataGridTextColumn Header="المديونية (آجل)" Binding="{Binding TotalDebt, StringFormat=N2, ConverterCulture=en-US}" Width="105" />
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </Grid>
+                </Border>
+
+                <!-- Customer Account Statement Card -->
+                <Border Grid.Row="2" Style="{StaticResource CardBorderStyle}">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="8" />
+                            <RowDefinition Height="*" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+
+                        <Border Grid.Row="0" Background="{StaticResource PurpleSoftBrush}" BorderBrush="{StaticResource BorderBrushMain}" BorderThickness="1" CornerRadius="8" Padding="10,7">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock x:Name="StatementHeaderText" Grid.Column="0" Text="كشف حساب العميل — اختر عميلاً من الجدول أعلاه"
+                                           FontWeight="Bold" FontSize="13.5" Foreground="{StaticResource PurpleDarkBrush}" VerticalAlignment="Center" />
+                                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                                    <TextBlock Text="من:" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,4,0" />
+                                    <DatePicker x:Name="StmtFromDatePicker" Width="118" Margin="0,0,6,0" SelectedDateChanged="StmtDate_Changed" />
+                                    <TextBlock Text="إلى:" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,4,0" />
+                                    <DatePicker x:Name="StmtToDatePicker" Width="118" Margin="0,0,6,0" SelectedDateChanged="StmtDate_Changed" />
+                                    <Button Content="الكل" Style="{StaticResource SecondaryButtonStyle}" Padding="8,4" Margin="0,0,6,0" Click="ClearStmtFilterBtn_Click" />
+                                    <Button x:Name="PrintStatementBtn" Style="{StaticResource PrimaryButtonStyle}" Padding="12,5" Click="PrintStatementBtn_Click">
+                                        <StackPanel Orientation="Horizontal">
+                                            <Path Data="{StaticResource IconPrint}" Fill="White" Width="13" Height="13" Stretch="Uniform" Margin="0,0,6,0" />
+                                            <TextBlock Text="طباعة كشف الحساب" />
+                                        </StackPanel>
+                                    </Button>
+                                </StackPanel>
+                            </Grid>
+                        </Border>
+
+                        <DataGrid x:Name="StatementGrid" Grid.Row="2" IsReadOnly="True">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="التاريخ والوقت" Binding="{Binding InvoiceDate, StringFormat=dd/MM/yyyy HH:mm, ConverterCulture=en-US}" Width="130" />
+                                <DataGridTextColumn Header="رقم الفاتورة" Binding="{Binding InvoiceNumber}" Width="105" />
+                                <DataGridTextColumn Header="طريقة الدفع" Binding="{Binding PaymentMethod}" Width="95" />
+                                <DataGridTextColumn Header="الإجمالي" Binding="{Binding NetTotal, StringFormat=N2, ConverterCulture=en-US}" Width="95" />
+                                <DataGridTextColumn Header="المدفوع" Binding="{Binding PaidAmount, StringFormat=N2, ConverterCulture=en-US}" Width="95" />
+                                <DataGridTextColumn Header="المتبقي (آجل)" Binding="{Binding RemainingAmount, StringFormat=N2, ConverterCulture=en-US}" Width="100" />
+                            </DataGrid.Columns>
+                        </DataGrid>
+
+                        <Border Grid.Row="3" Background="#FAF7FE" BorderBrush="{StaticResource BorderBrushMain}" BorderThickness="1" CornerRadius="6" Padding="10,6" Margin="0,8,0,0">
+                            <TextBlock x:Name="StatementSummaryText" Text="إجمالي الفواتير: 0  |  المدفوع: 0  |  المديونية المتبقية: 0"
+                                       FontWeight="Bold" FontSize="13" Foreground="{StaticResource PurpleDarkBrush}" HorizontalAlignment="Center" />
+                        </Border>
+                    </Grid>
+                </Border>
+            </Grid>
+
+            <!-- Right Column: Add / Edit Customer Form -->
+            <Border Grid.Column="2" Style="{StaticResource CardBorderStyle}">
+                <StackPanel>
+                    <Border Background="{StaticResource PurpleHeaderGradient}" CornerRadius="8" Padding="12,8" Margin="0,0,0,14">
+                        <TextBlock x:Name="FormHeaderText" Text="بيانات العميل" Foreground="White" FontWeight="Bold" FontSize="14.5" />
+                    </Border>
+
+                    <TextBlock Text="اسم العميل:" FontWeight="SemiBold" Margin="0,0,0,4" />
+                    <TextBox x:Name="NameBox" Margin="0,0,0,10" />
+
+                    <TextBlock Text="رقم الهاتف:" FontWeight="SemiBold" Margin="0,0,0,4" />
+                    <TextBox x:Name="PhoneBox" Margin="0,0,0,10" />
+
+                    <TextBlock Text="العنوان:" FontWeight="SemiBold" Margin="0,0,0,4" />
+                    <TextBox x:Name="AddressBox" Margin="0,0,0,14" />
+
+                    <UniformGrid Columns="2">
+                        <Button Content="حفظ العميل" Style="{StaticResource PrimaryButtonStyle}" Margin="4" Click="SaveBtn_Click" />
+                        <Button Content="عميل جديد" Style="{StaticResource SecondaryButtonStyle}" Margin="4" Click="NewBtn_Click" />
+                    </UniformGrid>
+                </StackPanel>
+            </Border>
+        </Grid>
+    </Grid>
+</UserControl>
