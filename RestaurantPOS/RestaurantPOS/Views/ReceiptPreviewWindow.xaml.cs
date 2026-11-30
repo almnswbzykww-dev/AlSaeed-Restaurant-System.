@@ -47,7 +47,11 @@ public partial class ReceiptPreviewWindow : Window
             var queue = UniversalPrintHelper.TryResolvePrinterQueue(_settings.PrinterName);
             if (queue != null)
             {
-                try { dialog.PrintQueue = queue; } catch { }
+                try { dialog.PrintQueue = queue; }
+                catch (Exception ex)
+                {
+                    AppLogger.LogWarning("ReceiptPreviewWindow.PrintQueue", "Could not pre-assign print queue.", ex);
+                }
             }
 
             if (dialog.ShowDialog() == true)
@@ -61,6 +65,7 @@ public partial class ReceiptPreviewWindow : Window
         }
         catch (Exception ex)
         {
+            AppLogger.LogError("ReceiptPreviewWindow.PrintButton_Click", ex);
             ToastService.ShowError($"تعذر فتح نافذة الطابعة: {ex.Message}");
         }
     }

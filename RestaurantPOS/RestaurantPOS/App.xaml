@@ -5,8 +5,20 @@
     <Application.Resources>
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>
-                <ResourceDictionary Source="Resources/Styles.xaml" />
+                <ResourceDictionary Source="pack://application:,,,/Resources/Colors.xaml" />
+                <ResourceDictionary Source="pack://application:,,,/Resources/Icons.xaml" />
+                <ResourceDictionary Source="pack://application:,,,/Resources/Buttons.xaml" />
+                <ResourceDictionary Source="pack://application:,,,/Resources/TextBoxes.xaml" />
+                <ResourceDictionary Source="pack://application:,,,/Resources/DataGrid.xaml" />
+                <ResourceDictionary Source="pack://application:,,,/Resources/Cards.xaml" />
+                <ResourceDictionary Source="pack://application:,,,/Resources/Windows.xaml" />
+                <ResourceDictionary Source="pack://application:,,,/Resources/Styles.xaml" />
             </ResourceDictionary.MergedDictionaries>
+
+            <Style TargetType="Control">
+                <Setter Property="FontFamily" Value="Segoe UI, Tahoma" />
+                <Setter Property="FontSize" Value="13.5" />
+            </Style>
         </ResourceDictionary>
     </Application.Resources>
 </Application>

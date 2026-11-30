@@ -40,6 +40,7 @@ public partial class CashierPosView : UserControl, IRefreshableView
     private Product? _pendingMealForOrderType;
     private Invoice? _lastSavedInvoice;
     private Invoice? _mostRecentSavedInvoice;
+    private bool _isInitializing = true;
     private bool _isUpdatingTotals;
     private bool _userEditedPaidAmount;
     private string _selectedPaymentMethod = PaymentMethods.Cash;
@@ -47,7 +48,9 @@ public partial class CashierPosView : UserControl, IRefreshableView
 
     public CashierPosView()
     {
+        _isInitializing = true;
         InitializeComponent();
+        _isInitializing = false;
         InvoiceItemsGrid.ItemsSource = _rows;
         LoadCatalog();
         StartNewInvoice();
@@ -73,6 +76,7 @@ public partial class CashierPosView : UserControl, IRefreshableView
 
     private void LoadCatalog()
     {
+        if (_isInitializing || QuickProductsList == null || SearchProductBox == null) return;
         QuickProductsList.ItemsSource = _catalogService.GetProducts(
             includeInactive: false,
             SearchProductBox.Text,
@@ -129,6 +133,7 @@ public partial class CashierPosView : UserControl, IRefreshableView
 
     private void SearchProductBox_TextChanged(object sender, TextChangedEventArgs e)
     {
+        if (_isInitializing) return;
         LoadCatalog();
     }
 
@@ -171,6 +176,7 @@ public partial class CashierPosView : UserControl, IRefreshableView
 
     private void QuickProductsList_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {
+        if (_isInitializing) return;
         if (QuickProductsList.SelectedItem is Product product)
             _selectedProduct = product;
     }
@@ -369,15 +375,18 @@ public partial class CashierPosView : UserControl, IRefreshableView
     private void SetPaymentMethod(string method)
     {
         _selectedPaymentMethod = method;
-        var primary = (Style)FindResource("PrimaryButtonStyle");
-        var secondary = (Style)FindResource("SecondaryButtonStyle");
+        var primary = TryFindResource("PrimaryButtonStyle") as Style;
+        var secondary = TryFindResource("SecondaryButtonStyle") as Style;
 
         bool isBank = method == PaymentMethods.Card || method == PaymentMethods.Bank;
 
-        PayCashBtn.Style = method == PaymentMethods.Cash ? primary : secondary;
-        PayTransferBtn.Style = method == PaymentMethods.Transfer ? primary : secondary;
-        PayBankBtn.Style = isBank ? primary : secondary;
-        PayCreditBtn.Style = method == PaymentMethods.Credit ? primary : secondary;
+        if (primary != null && secondary != null)
+        {
+            PayCashBtn.Style = method == PaymentMethods.Cash ? primary : secondary;
+            PayTransferBtn.Style = method == PaymentMethods.Transfer ? primary : secondary;
+            PayBankBtn.Style = isBank ? primary : secondary;
+            PayCreditBtn.Style = method == PaymentMethods.Credit ? primary : secondary;
+        }
 
         UpdateTileColors(PayCashBtn, method == PaymentMethods.Cash);
         UpdateTileColors(PayTransferBtn, method == PaymentMethods.Transfer);
@@ -389,29 +398,37 @@ public partial class CashierPosView : UserControl, IRefreshableView
     {
         if (btn.Content is StackPanel sp)
         {
-            var fg = active ? Brushes.White : (Brush)FindResource("PurpleDarkBrush");
+            var fg = active ? Brushes.White : (TryFindResource("PurpleDarkBrush") as Brush ?? Brushes.Purple);
+            var txtFg = active ? Brushes.White : (TryFindResource("TextDarkBrush") as Brush ?? Brushes.Black);
             foreach (var child in sp.Children)
             {
                 if (child is System.Windows.Shapes.Path p) p.Fill = fg;
-                if (child is TextBlock tb) tb.Foreground = active ? Brushes.White : (Brush)FindResource("TextDarkBrush");
+                if (child is TextBlock tb) tb.Foreground = txtFg;
             }
         }
     }
 
     private void TotalsInput_TextChanged(object sender, TextChangedEventArgs e)
     {
-        if (!_isUpdatingTotals) RecalculateTotals();
+        if (!_isInitializing && !_isUpdatingTotals) RecalculateTotals();
     }
 
     private void PaidAmountBox_TextChanged(object sender, TextChangedEventArgs e)
     {
-        if (_isUpdatingTotals) return;
+        if (_isInitializing || _isUpdatingTotals) return;
         _userEditedPaidAmount = true;
         RecalculateTotals();
     }
 
     private void RecalculateTotals()
     {
+        if (_isInitializing || InvoiceDiscountBox == null || PaidAmountBox == null ||
+            SubTotalText == null || TaxLabelText == null || TaxText == null || NetTotalText == null ||
+            ChangeLabelText == null || RemainingOrChangeText == null || ChangeBoxBorder == null)
+        {
+            return;
+        }
+
         var settings = AppSession.CurrentSettings;
         var subTotal = _rows.Sum(r => r.LineTotal);
 

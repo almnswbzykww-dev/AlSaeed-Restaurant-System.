@@ -4,8 +4,8 @@
 
 ## المتطلبات للتشغيل على Windows
 1. نظام التشغيل: Windows 10 أو Windows 11.
-2. Visual Studio 2022 (الإصدار 17.8 فأحدث) مع حزمة **.NET Desktop Development** (أو Visual Studio 2026 مع .NET 10 SDK).
-3. .NET 8.0 SDK (LTS) — أو يمكن تعديل `<TargetFramework>net8.0-windows</TargetFramework>` في ملف `RestaurantPOS.csproj` إلى `net10.0-windows` عند استخدام .NET 10.
+2. Visual Studio 2022 / 2026 مع حزمة **.NET Desktop Development**.
+3. **.NET 10 SDK** (`net10.0-windows`).
 
 ## خطوات التشغيل
 1. افتح ملف الحل `RestaurantPOS.sln` باستخدام **Visual Studio**.
@@ -25,4 +25,4 @@
 dotnet publish RestaurantPOS\RestaurantPOS.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true
 ```
 سيتم إنتاج ملف التشغيل داخل:
-`RestaurantPOS\bin\Release\net8.0-windows\win-x64\publish\`
+`RestaurantPOS\bin\Release\net10.0-windows\win-x64\publish\`

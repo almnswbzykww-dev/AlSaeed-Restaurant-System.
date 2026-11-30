@@ -17,12 +17,14 @@ public partial class SettingsView : UserControl, IRefreshableView
     private readonly ThermalReceiptService _receiptService = new();
     private string? _logoBase64;
     private string? _heroImageBase64;
-    private bool _isLoading;
+    private bool _isLoading = true;
 
     public SettingsView()
     {
+        _isLoading = true;
         InitializeComponent();
         RefreshData();
+        _isLoading = false;
     }
 
     public void RefreshData()
@@ -122,13 +124,15 @@ public partial class SettingsView : UserControl, IRefreshableView
         if (printers.Count == 0)
         {
             PrinterStatusText.Text = UniversalPrintHelper.NoPrinterMessage;
-            PrinterStatusText.Foreground = (System.Windows.Media.Brush)FindResource("DangerBrush");
+            PrinterStatusText.Foreground = TryFindResource("DangerBrush") as System.Windows.Media.Brush
+                ?? new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromRgb(198, 40, 56));
         }
         else
         {
             var defLabel = string.IsNullOrWhiteSpace(defaultPrinter) ? "غير محددة" : defaultPrinter;
             PrinterStatusText.Text = $"تم اكتشاف {printers.Count} طابعة متصلة. الطابعة الافتراضية للنظام: {defLabel}";
-            PrinterStatusText.Foreground = (System.Windows.Media.Brush)FindResource("SuccessBrush");
+            PrinterStatusText.Foreground = TryFindResource("SuccessBrush") as System.Windows.Media.Brush
+                ?? new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromRgb(27, 122, 67));
         }
     }
 

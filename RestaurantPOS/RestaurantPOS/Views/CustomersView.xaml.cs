@@ -13,11 +13,14 @@ public partial class CustomersView : UserControl, IRefreshableView
     private readonly CustomerService _service = new();
     private int _editingId = 0;
     private CustomerSummaryDto? _selectedCustomer;
+    private bool _isInitializing = true;
     private bool _isUpdatingDates;
 
     public CustomersView()
     {
+        _isInitializing = true;
         InitializeComponent();
+        _isInitializing = false;
         RefreshData();
     }
 
@@ -37,11 +40,14 @@ public partial class CustomersView : UserControl, IRefreshableView
         }
     }
 
-    private void SearchBox_TextChanged(object sender, TextChangedEventArgs e) => RefreshData();
+    private void SearchBox_TextChanged(object sender, TextChangedEventArgs e)
+    {
+        if (!_isInitializing) RefreshData();
+    }
 
     private void CustomersGrid_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {
-        if (CustomersGrid.SelectedItem is not CustomerSummaryDto c) return;
+        if (_isInitializing || CustomersGrid.SelectedItem is not CustomerSummaryDto c) return;
         _selectedCustomer = c;
         _editingId = c.CustomerId;
         FormHeaderText.Text = $"تعديل العميل: {c.Name}";
@@ -79,7 +85,7 @@ public partial class CustomersView : UserControl, IRefreshableView
 
     private void StmtDate_Changed(object? sender, SelectionChangedEventArgs e)
     {
-        if (!_isUpdatingDates) LoadCustomerStatement();
+        if (!_isInitializing && !_isUpdatingDates) LoadCustomerStatement();
     }
 
     private void ClearStmtFilterBtn_Click(object sender, RoutedEventArgs e)

@@ -1,6 +1,7 @@
 using System.IO;
 using Microsoft.EntityFrameworkCore;
 using RestaurantPOS.Models;
+using RestaurantPOS.Services;
 
 namespace RestaurantPOS.Data;
 
@@ -36,9 +37,9 @@ public class AppDbContext : DbContext
                         File.Copy(legacy, dbPath, overwrite: false);
                         break;
                     }
-                    catch
+                    catch (Exception ex)
                     {
-                        // Ignore legacy migration error and initialize fresh database
+                        AppLogger.LogWarning("AppDbContext.ResolveWritableDatabasePath", $"Failed to copy legacy DB '{legacy}'", ex);
                     }
                 }
             }

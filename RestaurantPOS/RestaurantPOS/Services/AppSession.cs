@@ -95,8 +95,9 @@ public static class MediaHelper
             var bytes = File.ReadAllBytes(sourceFilePath);
             return Convert.ToBase64String(bytes);
         }
-        catch
+        catch (Exception ex)
         {
+            AppLogger.LogWarning("MediaHelper.FileToBase64", $"Could not read file '{sourceFilePath}'", ex);
             return null;
         }
     }
@@ -115,9 +116,9 @@ public static class MediaHelper
                 bitmap.Freeze();
                 return bitmap;
             }
-            catch
+            catch (Exception ex)
             {
-                // Try Base64 or fallback below
+                AppLogger.LogWarning("MediaHelper.LoadSafeImage.CustomPath", $"Failed to load '{customPath}'", ex);
             }
         }
 
@@ -135,9 +136,9 @@ public static class MediaHelper
                 bitmap.Freeze();
                 return bitmap;
             }
-            catch
+            catch (Exception ex)
             {
-                // Fallback below
+                AppLogger.LogWarning("MediaHelper.LoadSafeImage.Base64", "Failed to decode Base64 image.", ex);
             }
         }
 
@@ -157,8 +158,9 @@ public static class MediaHelper
             bitmap.Freeze();
             return bitmap;
         }
-        catch
+        catch (Exception ex)
         {
+            AppLogger.LogWarning("MediaHelper.LoadSafeImage.Fallback", $"Failed to load fallback '{fallbackPath}'", ex);
             return null;
         }
     }

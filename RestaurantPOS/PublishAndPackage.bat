@@ -8,8 +8,8 @@ echo ========================================================================
 
 where dotnet >nul 2>nul
 if errorlevel 1 (
-    echo [خطأ] لم يتم العثور على .NET 8 SDK على هذا الجهاز.
-    echo يرجى تثبيت .NET 8.0 SDK من Microsoft ثم إعادة المحاولة.
+    echo [خطأ] لم يتم العثور على .NET 10 SDK على هذا الجهاز.
+    echo يرجى تثبيت .NET 10.0 SDK من Microsoft ثم إعادة المحاولة.
     pause
     exit /b 1
 )
@@ -30,7 +30,7 @@ if errorlevel 1 (
     exit /b 1
 )
 
-set "PUBLISHED_EXE=%~dp0RestaurantPOS\bin\Release\net8.0-windows\win-x64\publish\AlSaeedRestaurantPOS.exe"
+set "PUBLISHED_EXE=%~dp0RestaurantPOS\bin\Release\net10.0-windows\win-x64\publish\AlSaeedRestaurantPOS.exe"
 if not exist "%PUBLISHED_EXE%" (
     echo [خطأ] لم يتم العثور على الملف التنفيذي الناتج: %PUBLISHED_EXE%
     pause

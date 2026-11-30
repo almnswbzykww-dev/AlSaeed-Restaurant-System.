@@ -62,11 +62,11 @@
                                 </DataTemplate>
                             </DataGridTemplateColumn.CellTemplate>
                         </DataGridTemplateColumn>
-                        <DataGridTextColumn Header="التصنيف" Binding="{Binding CategoryName}" Width="105" />
+                        <DataGridTextColumn Header="التصنيف" Binding="{Binding CategoryName, Mode=OneWay}" Width="105" />
                         <DataGridTextColumn Header="السعر" Binding="{Binding Price, StringFormat=N2, ConverterCulture=en-US}" Width="90" />
                         <DataGridTextColumn Header="الوحدة" Binding="{Binding Unit}" Width="75" />
                         <DataGridTextColumn Header="المخزون" Binding="{Binding CurrentStock, StringFormat=0.##, ConverterCulture=en-US}" Width="75" />
-                        <DataGridCheckBoxColumn Header="نشط" Binding="{Binding IsActive}" Width="55" />
+                        <DataGridCheckBoxColumn Header="نشط" Binding="{Binding IsActive, Mode=OneWay}" Width="55" />
                     </DataGrid.Columns>
                 </DataGrid>
             </Border>

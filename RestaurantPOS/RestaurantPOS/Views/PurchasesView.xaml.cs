@@ -14,11 +14,15 @@ public partial class PurchasesView : UserControl, IRefreshableView
 {
     private readonly InventoryAndPurchaseService _service = new();
     private readonly ObservableCollection<PurchaseItem> _draftItems = new();
+    private bool _isInitializing = true;
+    private bool _isUpdatingPaidAmount;
     private bool _paidEditedManually;
 
     public PurchasesView()
     {
+        _isInitializing = true;
         InitializeComponent();
+        _isInitializing = false;
         DraftLinesGrid.ItemsSource = _draftItems;
         RefreshData();
     }
@@ -41,7 +45,7 @@ public partial class PurchasesView : UserControl, IRefreshableView
 
     private void DraftInputs_TextChanged(object sender, TextChangedEventArgs e)
     {
-        if (IsLoaded && _draftItems.Count == 0)
+        if (!_isInitializing && IsLoaded && _draftItems.Count == 0)
         {
             UpdatePurchaseTotals();
         }
@@ -94,6 +98,7 @@ public partial class PurchasesView : UserControl, IRefreshableView
 
     private void PurchasePaidBox_TextChanged(object sender, TextChangedEventArgs e)
     {
+        if (_isInitializing || _isUpdatingPaidAmount || PurchasePaidBox == null) return;
         if (PurchasePaidBox.IsKeyboardFocusWithin)
             _paidEditedManually = true;
         UpdatePurchaseTotals();
@@ -104,7 +109,8 @@ public partial class PurchasesView : UserControl, IRefreshableView
         if (_draftItems.Count > 0)
             return _draftItems.Sum(i => i.Quantity * i.UnitCost);
 
-        if (TryParseDecimalInvariant(ItemQtyBox.Text, out var qty) && qty > 0 &&
+        if (ItemQtyBox != null && ItemCostBox != null &&
+            TryParseDecimalInvariant(ItemQtyBox.Text, out var qty) && qty > 0 &&
             TryParseDecimalInvariant(ItemCostBox.Text, out var cost) && cost > 0)
         {
             return qty * cost;
@@ -114,10 +120,15 @@ public partial class PurchasesView : UserControl, IRefreshableView
 
     private void UpdatePurchaseTotals()
     {
+        if (_isInitializing || PurchasePaidBox == null || PurchaseTotalText == null || PurchaseRemainingText == null)
+            return;
+
         var total = ComputeDraftTotal();
         if (!_paidEditedManually)
         {
+            _isUpdatingPaidAmount = true;
             PurchasePaidBox.Text = total.ToString("0.##", CultureInfo.InvariantCulture);
+            _isUpdatingPaidAmount = false;
         }
 
         TryParseDecimalInvariant(PurchasePaidBox.Text, out var paid);

@@ -32,8 +32,9 @@ public static class PasswordHasher
             var checkKey = Rfc2898DeriveBytes.Pbkdf2(password, salt, Iterations, HashAlgorithmName.SHA256, KeySize);
             return CryptographicOperations.FixedTimeEquals(key, checkKey);
         }
-        catch
+        catch (Exception ex)
         {
+            AppLogger.LogWarning("PasswordHasher.Verify", "Password hash verification failed due to malformed hash.", ex);
             return false;
         }
     }

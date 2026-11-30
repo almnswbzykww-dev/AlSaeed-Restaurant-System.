@@ -256,35 +256,45 @@ public partial class MainWindow : Window
         BannerCustomerCard.Visibility = route == "Cashier" ? Visibility.Visible : Visibility.Collapsed;
 
         // Single-instance view cache: focuses existing view & refreshes live SQLite data without creating duplicates
-        if (!_viewCache.TryGetValue(route, out var view))
+        try
         {
-            view = route switch
+            if (!_viewCache.TryGetValue(route, out var view))
             {
-                "Dashboard" => CreateWelcomeView(),
-                "Cashier" => new CashierPosView(),
-                "Products" => new ProductsView(),
-                "Categories" => new CategoriesView(),
-                "Invoices" => new InvoicesView(),
-                "Sales" => new SalesView(),
-                "Customers" => new CustomersView(),
-                "Inventory" => new InventoryView(),
-                "Purchases" => new PurchasesView(),
-                "Suppliers" => new SuppliersView(),
-                "Expenses" => new ExpensesView(),
-                "Reports" => new ReportsView(),
-                "Shifts" => new ShiftsView(),
-                "Users" => new UsersView(),
-                "Settings" => new SettingsView(),
-                _ => CreateWelcomeView()
-            };
-            _viewCache[route] = view;
+                view = route switch
+                {
+                    "Dashboard" => CreateWelcomeView(),
+                    "Cashier" => new CashierPosView(),
+                    "Products" => new ProductsView(),
+                    "Categories" => new CategoriesView(),
+                    "Invoices" => new InvoicesView(),
+                    "Sales" => new SalesView(),
+                    "Customers" => new CustomersView(),
+                    "Inventory" => new InventoryView(),
+                    "Purchases" => new PurchasesView(),
+                    "Suppliers" => new SuppliersView(),
+                    "Expenses" => new ExpensesView(),
+                    "Reports" => new ReportsView(),
+                    "Shifts" => new ShiftsView(),
+                    "Users" => new UsersView(),
+                    "Settings" => new SettingsView(),
+                    _ => CreateWelcomeView()
+                };
+                _viewCache[route] = view;
+            }
+            else if (view is IRefreshableView refreshable)
+            {
+                refreshable.RefreshData();
+            }
+
+            MainContentHost.Content = view;
         }
-        else if (view is IRefreshableView refreshable)
+        catch (Exception ex)
         {
-            refreshable.RefreshData();
+            AppLogger.LogError($"MainWindow.NavigateTo({route})", ex);
+            ToastService.ShowError($"تعذر فتح شاشة «{route}»: {ex.Message}");
+            return;
         }
 
-        MainContentHost.Content = view;
         WindowTitleText.Text = route switch
         {
             "Dashboard" => "الرئيسية",

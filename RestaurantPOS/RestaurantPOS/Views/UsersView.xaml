@@ -60,8 +60,8 @@
                                 <DataGridTextColumn Header="رقم المستخدم" Binding="{Binding UserId}" Width="88" />
                                 <DataGridTextColumn Header="اسم الدخول" Binding="{Binding Username}" Width="110" />
                                 <DataGridTextColumn Header="الاسم الكامل" Binding="{Binding DisplayName}" Width="*" />
-                                <DataGridTextColumn Header="الصلاحية" Binding="{Binding RoleArabic}" Width="100" />
-                                <DataGridCheckBoxColumn Header="نشط" Binding="{Binding IsActive}" Width="60" />
+                                <DataGridTextColumn Header="الصلاحية" Binding="{Binding RoleArabic, Mode=OneWay}" Width="100" />
+                                <DataGridCheckBoxColumn Header="نشط" Binding="{Binding IsActive, Mode=OneWay}" Width="60" />
                                 <DataGridTextColumn Header="تاريخ الإنشاء" Binding="{Binding CreatedAt, StringFormat=dd/MM/yyyy, ConverterCulture=en-US}" Width="98" />
                             </DataGrid.Columns>
                         </DataGrid>

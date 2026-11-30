@@ -11,10 +11,13 @@ public partial class CategoriesView : UserControl, IRefreshableView
 {
     private readonly CategoryService _service = new();
     private int _editingId = 0;
+    private bool _isInitializing = true;
 
     public CategoriesView()
     {
+        _isInitializing = true;
         InitializeComponent();
+        _isInitializing = false;
         bool isAdmin = AppSession.IsAdmin;
         AdminNotice.Visibility = isAdmin ? Visibility.Collapsed : Visibility.Visible;
         ActionsPanel.IsEnabled = isAdmin;
@@ -27,12 +30,15 @@ public partial class CategoriesView : UserControl, IRefreshableView
         CategoriesGrid.ItemsSource = _service.GetCategories(includeInactive: true, SearchBox.Text);
     }
 
-    private void SearchBox_TextChanged(object sender, TextChangedEventArgs e) => RefreshData();
+    private void SearchBox_TextChanged(object sender, TextChangedEventArgs e)
+    {
+        if (!_isInitializing) RefreshData();
+    }
     private void RefreshBtn_Click(object sender, RoutedEventArgs e) => RefreshData();
 
     private void CategoriesGrid_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {
-        if (CategoriesGrid.SelectedItem is not Category c) return;
+        if (_isInitializing || CategoriesGrid.SelectedItem is not Category c) return;
         _editingId = c.CategoryId;
         FormHeaderText.Text = $"تعديل التصنيف: {c.Name}";
         NameBox.Text = c.Name;

@@ -16,11 +16,16 @@ public partial class ProductsView : UserControl, IRefreshableView
     private int _editingProductId = 0;
 
     private record IconOptionItem(string Key, string Label);
-    private bool _isLoadingForm;
+    private bool _isInitializing = true;
+    private bool _isLoadingForm = true;
 
     public ProductsView()
     {
+        _isInitializing = true;
+        _isLoadingForm = true;
         InitializeComponent();
+        _isInitializing = false;
+        _isLoadingForm = false;
         InitializeIconOptions();
         ApplyPermissions();
         RefreshData();
@@ -95,13 +100,22 @@ public partial class ProductsView : UserControl, IRefreshableView
         UpdateIconPreview();
     }
 
-    private void SearchBox_TextChanged(object sender, TextChangedEventArgs e) => LoadProducts();
-    private void FilterCategoryCombo_SelectionChanged(object sender, SelectionChangedEventArgs e) => LoadProducts();
-    private void FilterChanged(object sender, RoutedEventArgs e) => LoadProducts();
+    private void SearchBox_TextChanged(object sender, TextChangedEventArgs e)
+    {
+        if (!_isInitializing) LoadProducts();
+    }
+    private void FilterCategoryCombo_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (!_isInitializing) LoadProducts();
+    }
+    private void FilterChanged(object sender, RoutedEventArgs e)
+    {
+        if (!_isInitializing) LoadProducts();
+    }
 
     private void ProductsGrid_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {
-        if (ProductsGrid.SelectedItem is not Product p) return;
+        if (_isInitializing || ProductsGrid.SelectedItem is not Product p) return;
         _isLoadingForm = true;
         _editingProductId = p.ProductId;
         FormHeaderText.Text = $"تعديل الصنف: {p.Code}";

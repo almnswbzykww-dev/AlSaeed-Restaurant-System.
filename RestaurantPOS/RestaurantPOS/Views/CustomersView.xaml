@@ -97,7 +97,7 @@
                                 <DataGridTextColumn Header="طريقة الدفع" Binding="{Binding PaymentMethod}" Width="95" />
                                 <DataGridTextColumn Header="الإجمالي" Binding="{Binding NetTotal, StringFormat=N2, ConverterCulture=en-US}" Width="95" />
                                 <DataGridTextColumn Header="المدفوع" Binding="{Binding PaidAmount, StringFormat=N2, ConverterCulture=en-US}" Width="95" />
-                                <DataGridTextColumn Header="المتبقي (آجل)" Binding="{Binding RemainingAmount, StringFormat=N2, ConverterCulture=en-US}" Width="100" />
+                                <DataGridTextColumn Header="المتبقي (آجل)" Binding="{Binding RemainingAmount, Mode=OneWay, StringFormat=N2, ConverterCulture=en-US}" Width="100" />
                             </DataGrid.Columns>
                         </DataGrid>
 

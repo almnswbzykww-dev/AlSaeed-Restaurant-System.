@@ -4,6 +4,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Documents;
 using System.Windows.Media;
+using RestaurantPOS.Services;
 
 namespace RestaurantPOS.Printing;
 
@@ -40,9 +41,9 @@ public static class UniversalPrintHelper
                     result.Add(q.Name);
             }
         }
-        catch
+        catch (Exception ex)
         {
-            // Ignore spooler enumeration restrictions; try default queue fallback below
+            AppLogger.LogWarning("UniversalPrintHelper.GetInstalledPrinters.Enum", "Print queue enumeration failed.", ex);
         }
 
         try
@@ -56,9 +57,9 @@ public static class UniversalPrintHelper
                     result.Add(def.Name);
             }
         }
-        catch
+        catch (Exception ex)
         {
-            // No default printer configured on machine
+            AppLogger.LogWarning("UniversalPrintHelper.GetInstalledPrinters.Default", "Could not read default print queue.", ex);
         }
 
         return result.ToList();
@@ -74,8 +75,9 @@ public static class UniversalPrintHelper
             if (def == null) return null;
             return !string.IsNullOrWhiteSpace(def.FullName) ? def.FullName : def.Name;
         }
-        catch
+        catch (Exception ex)
         {
+            AppLogger.LogWarning("UniversalPrintHelper.GetDefaultPrinterName", "Default printer query failed.", ex);
             return null;
         }
     }
@@ -87,8 +89,9 @@ public static class UniversalPrintHelper
         {
             return SetDefaultPrinter(printerName.Trim());
         }
-        catch
+        catch (Exception ex)
         {
+            AppLogger.LogWarning("UniversalPrintHelper.TrySetWindowsDefaultPrinter", $"Failed setting default printer '{printerName}'", ex);
             return false;
         }
     }
@@ -109,17 +112,18 @@ public static class UniversalPrintHelper
                     return match;
             }
         }
-        catch
+        catch (Exception ex)
         {
-            // Fall back to default print queue
+            AppLogger.LogWarning("UniversalPrintHelper.TryResolvePrinterQueue.Lookup", $"Could not resolve queue '{preferredPrinterName}'", ex);
         }
 
         try
         {
             return LocalPrintServer.GetDefaultPrintQueue();
         }
-        catch
+        catch (Exception ex)
         {
+            AppLogger.LogWarning("UniversalPrintHelper.TryResolvePrinterQueue.Default", "Default print queue unavailable.", ex);
             return null;
         }
     }
@@ -182,9 +186,9 @@ public static class UniversalPrintHelper
                 {
                     dlg.PrintQueue = resolvedQueue;
                 }
-                catch
+                catch (Exception ex)
                 {
-                    // Some virtual/remote drivers reject pre-assignment; ShowDialog() still works cleanly
+                    AppLogger.LogWarning("UniversalPrintHelper.PrintInteractive.Queue", "Pre-assigning PrintQueue skipped.", ex);
                 }
             }
 
@@ -200,6 +204,7 @@ public static class UniversalPrintHelper
         }
         catch (Exception ex)
         {
+            AppLogger.LogError("UniversalPrintHelper.PrintInteractive", ex);
             return (false, false, $"تعذر الاتصال بالطابعة: {ex.Message}");
         }
     }
@@ -222,9 +227,9 @@ public static class UniversalPrintHelper
                 if (queue.IsOffline || queue.IsInError)
                     return false;
             }
-            catch
+            catch (Exception ex)
             {
-                // Some drivers do not expose status flags; continue attempting print cleanly
+                AppLogger.LogWarning("UniversalPrintHelper.TryPrintSilent.Refresh", "Queue status refresh unsupported.", ex);
             }
 
             var dlg = new PrintDialog { PrintQueue = queue };
@@ -235,8 +240,9 @@ public static class UniversalPrintHelper
             dlg.PrintDocument(paginator.DocumentPaginator, jobName);
             return true;
         }
-        catch
+        catch (Exception ex)
         {
+            AppLogger.LogWarning("UniversalPrintHelper.TryPrintSilent", $"Silent print failed for job '{jobName}'", ex);
             return false;
         }
     }

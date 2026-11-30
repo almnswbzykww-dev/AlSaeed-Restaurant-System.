@@ -82,7 +82,7 @@
                     <DataGridTextColumn Header="المتوقع" Binding="{Binding ExpectedBalance, StringFormat=N2, ConverterCulture=en-US}" Width="90" />
                     <DataGridTextColumn Header="الفعلي" Binding="{Binding ActualBalance, StringFormat=N2, ConverterCulture=en-US}" Width="90" />
                     <DataGridTextColumn Header="الفرق" Binding="{Binding Difference, StringFormat=N2, ConverterCulture=en-US}" Width="80" />
-                    <DataGridTextColumn Header="الحالة" Binding="{Binding StatusArabic}" Width="70" />
+                    <DataGridTextColumn Header="الحالة" Binding="{Binding StatusArabic, Mode=OneWay}" Width="70" />
                 </DataGrid.Columns>
             </DataGrid>
         </Border>

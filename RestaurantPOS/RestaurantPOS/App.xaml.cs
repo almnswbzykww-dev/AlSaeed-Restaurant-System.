@@ -17,6 +17,7 @@ public partial class App : Application
 
         DispatcherUnhandledException += (_, args) =>
         {
+            AppLogger.LogError("App.DispatcherUnhandledException", args.Exception);
             MessageBox.Show($"حدث خطأ غير متوقع:\n{args.Exception.Message}", "تنبيه النظام",
                 MessageBoxButton.OK, MessageBoxImage.Error);
             args.Handled = true;
@@ -26,6 +27,7 @@ public partial class App : Application
         {
             if (args.ExceptionObject is Exception ex)
             {
+                AppLogger.LogError("AppDomain.UnhandledException", ex);
                 MessageBox.Show($"حدث خطأ عام في النظام:\n{ex.Message}", "تنبيه النظام",
                     MessageBoxButton.OK, MessageBoxImage.Error);
             }
@@ -33,6 +35,7 @@ public partial class App : Application
 
         TaskScheduler.UnobservedTaskException += (_, args) =>
         {
+            AppLogger.LogError("TaskScheduler.UnobservedTaskException", args.Exception);
             args.SetObserved();
         };
 
@@ -43,6 +46,7 @@ public partial class App : Application
         }
         catch (Exception ex)
         {
+            AppLogger.LogError("App.OnStartup.DatabaseInit", ex);
             MessageBox.Show($"تعذر تهيئة قاعدة البيانات المحلية:\n{ex.Message}", "خطأ في قاعدة البيانات",
                 MessageBoxButton.OK, MessageBoxImage.Error);
             Shutdown();
@@ -77,6 +81,7 @@ public partial class App : Application
             }
             catch (Exception ex)
             {
+                AppLogger.LogError("App.ShowLoginFlow.LoginWindow", ex);
                 MessageBox.Show($"حدث خطأ أثناء فتح شاشة تسجيل الدخول:\n{ex.Message}", "تنبيه النظام",
                     MessageBoxButton.OK, MessageBoxImage.Error);
                 Current.Shutdown();
@@ -98,6 +103,7 @@ public partial class App : Application
                 }
                 catch (Exception ex)
                 {
+                    AppLogger.LogError("App.ShowLoginFlow.MainWindow", ex);
                     AppSession.Clear();
                     MessageBox.Show($"تعذر فتح الشاشة الرئيسية:\n{ex.Message}", "تنبيه النظام",
                         MessageBoxButton.OK, MessageBoxImage.Error);

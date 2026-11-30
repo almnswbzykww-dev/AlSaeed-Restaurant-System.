@@ -13,10 +13,13 @@ public partial class UsersView : UserControl, IRefreshableView
 {
     private readonly AuthService _authService = new();
     private int _editingUserId = 0;
+    private bool _isInitializing = true;
 
     public UsersView()
     {
+        _isInitializing = true;
         InitializeComponent();
+        _isInitializing = false;
         RefreshData();
     }
 
@@ -65,7 +68,7 @@ public partial class UsersView : UserControl, IRefreshableView
 
     private void UsersGrid_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {
-        if (!AppSession.IsAdmin || UsersGrid.SelectedItem is not User u) return;
+        if (_isInitializing || !AppSession.IsAdmin || UsersGrid.SelectedItem is not User u) return;
         _editingUserId = u.UserId;
         UserFormTitle.Text = $"تعديل المستخدم: {u.Username}";
         UserNumberBadgeText.Text = $"رقم المستخدم: {u.UserId}";

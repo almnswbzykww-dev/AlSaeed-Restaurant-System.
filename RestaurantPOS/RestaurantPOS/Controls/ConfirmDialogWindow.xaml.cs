@@ -14,7 +14,10 @@ public partial class ConfirmDialogWindow : Window
 
         if (isDanger)
         {
-            IconCircle.Background = (Brush)FindResource("DangerBrush");
+            if (TryFindResource("DangerBrush") is Brush dangerBrush)
+                IconCircle.Background = dangerBrush;
+            else
+                IconCircle.Background = new SolidColorBrush(Color.FromRgb(198, 40, 56));
             IconGlyph.Text = "!";
         }
 
@@ -22,7 +25,8 @@ public partial class ConfirmDialogWindow : Window
         {
             NoBtn.Visibility = Visibility.Collapsed;
             YesBtn.Content = "موافق ✓";
-            YesBtn.Style = (Style)FindResource("PrimaryButtonStyle");
+            if (TryFindResource("PrimaryButtonStyle") is Style primaryStyle)
+                YesBtn.Style = primaryStyle;
         }
     }
 

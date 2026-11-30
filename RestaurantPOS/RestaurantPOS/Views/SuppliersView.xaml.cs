@@ -10,10 +10,13 @@ public partial class SuppliersView : UserControl, IRefreshableView
 {
     private readonly InventoryAndPurchaseService _service = new();
     private int _editingId = 0;
+    private bool _isInitializing = true;
 
     public SuppliersView()
     {
+        _isInitializing = true;
         InitializeComponent();
+        _isInitializing = false;
         RefreshData();
     }
 
@@ -28,11 +31,14 @@ public partial class SuppliersView : UserControl, IRefreshableView
         SuppliersGrid.ItemsSource = list;
     }
 
-    private void SearchBox_TextChanged(object sender, TextChangedEventArgs e) => RefreshData();
+    private void SearchBox_TextChanged(object sender, TextChangedEventArgs e)
+    {
+        if (!_isInitializing) RefreshData();
+    }
 
     private void SuppliersGrid_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {
-        if (SuppliersGrid.SelectedItem is not Supplier s) return;
+        if (_isInitializing || SuppliersGrid.SelectedItem is not Supplier s) return;
         _editingId = s.SupplierId;
         FormHeaderText.Text = $"تعديل المورد: {s.Name}";
         NameBox.Text = s.Name;

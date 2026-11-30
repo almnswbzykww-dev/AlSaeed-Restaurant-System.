@@ -57,11 +57,11 @@
                 <DataGrid.Columns>
                     <DataGridTextColumn Header="الكود" Binding="{Binding Code}" Width="90" />
                     <DataGridTextColumn Header="الصنف" Binding="{Binding Name}" Width="1.6*" />
-                    <DataGridTextColumn Header="التصنيف" Binding="{Binding CategoryName}" Width="120" />
+                    <DataGridTextColumn Header="التصنيف" Binding="{Binding CategoryName, Mode=OneWay}" Width="120" />
                     <DataGridTextColumn Header="الكمية الحالية" Binding="{Binding CurrentStock, StringFormat=0.##, ConverterCulture=en-US}" Width="110" />
                     <DataGridTextColumn Header="الوحدة" Binding="{Binding Unit}" Width="90" />
                     <DataGridTextColumn Header="حد التنبيه" Binding="{Binding ReorderLevel, StringFormat=0.##, ConverterCulture=en-US}" Width="110" />
-                    <DataGridCheckBoxColumn Header="تنبيه انخفاض" Binding="{Binding IsLowStock}" Width="95" />
+                    <DataGridCheckBoxColumn Header="تنبيه انخفاض" Binding="{Binding IsLowStock, Mode=OneWay}" Width="95" />
                 </DataGrid.Columns>
             </DataGrid>
         </Border>
@@ -78,7 +78,7 @@
                     <DataGrid.Columns>
                         <DataGridTextColumn Header="التاريخ والوقت" Binding="{Binding CreatedAt, StringFormat=dd/MM/yyyy HH:mm, ConverterCulture=en-US}" Width="135" />
                         <DataGridTextColumn Header="الصنف" Binding="{Binding ProductName}" Width="1.4*" />
-                        <DataGridTextColumn Header="العملية" Binding="{Binding TransactionTypeArabic}" Width="95" />
+                        <DataGridTextColumn Header="العملية" Binding="{Binding TransactionTypeArabic, Mode=OneWay}" Width="95" />
                         <DataGridTextColumn Header="التغير" Binding="{Binding QuantityChange, StringFormat=+0.##;-0.##;0, ConverterCulture=en-US}" Width="80" />
                         <DataGridTextColumn Header="قبل" Binding="{Binding StockBefore, StringFormat=0.##, ConverterCulture=en-US}" Width="75" />
                         <DataGridTextColumn Header="بعد" Binding="{Binding StockAfter, StringFormat=0.##, ConverterCulture=en-US}" Width="75" />

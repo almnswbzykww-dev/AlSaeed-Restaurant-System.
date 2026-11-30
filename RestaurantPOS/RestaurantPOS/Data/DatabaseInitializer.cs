@@ -147,8 +147,9 @@ public static class DatabaseInitializer
             var res = cmd.ExecuteScalar()?.ToString();
             return string.Equals(res, "1", StringComparison.Ordinal);
         }
-        catch
+        catch (Exception ex)
         {
+            AppLogger.LogWarning("DatabaseInitializer.IsSeedSuppressed", "Failed to read AppMeta SeedSuppressed flag.", ex);
             return false;
         }
     }
@@ -187,9 +188,9 @@ public static class DatabaseInitializer
                 db.Database.ExecuteSqlRaw("ALTER TABLE Invoices ADD COLUMN OrderType TEXT NOT NULL DEFAULT 'محلي';");
             }
         }
-        catch
+        catch (Exception ex)
         {
-            // Keep initialization resilient if table inspection fails
+            AppLogger.LogError("DatabaseInitializer.EnsureInvoicesOrderTypeColumn", ex);
         }
     }
 
@@ -221,9 +222,9 @@ public static class DatabaseInitializer
             if (!cols.Contains("CashierPermissions"))
                 db.Database.ExecuteSqlRaw("ALTER TABLE Settings ADD COLUMN CashierPermissions TEXT;");
         }
-        catch
+        catch (Exception ex)
         {
-            // Keep initialization resilient
+            AppLogger.LogError("DatabaseInitializer.EnsureSettingsMediaColumns", ex);
         }
     }
 
@@ -277,9 +278,9 @@ public static class DatabaseInitializer
                 db.Database.ExecuteSqlRaw($"ALTER TABLE {tableName} ADD COLUMN {columnName} {columnDef};");
             }
         }
-        catch
+        catch (Exception ex)
         {
-            // Keep initialization resilient
+            AppLogger.LogError("DatabaseInitializer.EnsureColumnExists", ex, $"Table={tableName}, Column={columnName}");
         }
     }
 }

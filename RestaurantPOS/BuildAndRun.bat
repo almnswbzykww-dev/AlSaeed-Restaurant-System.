@@ -8,8 +8,8 @@ echo ========================================================
 
 where dotnet >nul 2>nul
 if errorlevel 1 (
-    echo [خطأ] لم يتم العثور على حزمة .NET 8 SDK على هذا الجهاز.
-    echo يرجى تثبيت .NET 8.0 SDK من موقع Microsoft ثم إعادة التشغيل.
+    echo [خطأ] لم يتم العثور على حزمة .NET 10 SDK على هذا الجهاز.
+    echo يرجى تثبيت .NET 10.0 SDK من موقع Microsoft ثم إعادة التشغيل.
     pause
     exit /b 1
 )
@@ -33,7 +33,7 @@ if errorlevel 1 (
     exit /b 1
 )
 
-set "EXE_PATH=%~dp0RestaurantPOS\bin\Release\net8.0-windows\AlSaeedRestaurantPOS.exe"
+set "EXE_PATH=%~dp0RestaurantPOS\bin\Release\net10.0-windows\AlSaeedRestaurantPOS.exe"
 set "ICON_PATH=%~dp0RestaurantPOS\Assets\app_icon.ico"
 if exist "%EXE_PATH%" (
     powershell -NoProfile -Command "try { $ws = New-Object -ComObject WScript.Shell; $desk = [Environment]::GetFolderPath('Desktop'); $lnk = $ws.CreateShortcut((Join-Path $desk 'مطعم السعيد - الكاشير.lnk')); $lnk.TargetPath = '%EXE_PATH%'; $lnk.WorkingDirectory = (Split-Path '%EXE_PATH%'); if (Test-Path '%ICON_PATH%') { $lnk.IconLocation = '%ICON_PATH%,0' }; $lnk.Save() } catch {}" >nul 2>nul

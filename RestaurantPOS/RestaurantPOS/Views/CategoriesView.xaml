@@ -33,7 +33,7 @@
                         <DataGridTextColumn Header="م" Binding="{Binding CategoryId}" Width="60" />
                         <DataGridTextColumn Header="اسم التصنيف" Binding="{Binding Name}" Width="*" />
                         <DataGridTextColumn Header="الترتيب" Binding="{Binding DisplayOrder}" Width="85" />
-                        <DataGridCheckBoxColumn Header="نشط" Binding="{Binding IsActive}" Width="75" />
+                        <DataGridCheckBoxColumn Header="نشط" Binding="{Binding IsActive, Mode=OneWay}" Width="75" />
                         <DataGridTextColumn Header="تاريخ الإنشاء" Binding="{Binding CreatedAt, StringFormat=dd/MM/yyyy, ConverterCulture=en-US}" Width="115" />
                     </DataGrid.Columns>
                 </DataGrid>

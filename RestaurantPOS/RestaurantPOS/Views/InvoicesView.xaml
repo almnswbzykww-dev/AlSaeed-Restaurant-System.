@@ -90,7 +90,7 @@
                             <DataGridTextColumn Header="الوجبة" Binding="{Binding ProductName}" Width="*" />
                             <DataGridTextColumn Header="الكمية" Binding="{Binding Quantity, StringFormat=0.##, ConverterCulture=en-US}" Width="65" />
                             <DataGridTextColumn Header="السعر" Binding="{Binding UnitPrice, StringFormat=N0, ConverterCulture=en-US}" Width="70" />
-                            <DataGridTextColumn Header="الإجمالي" Binding="{Binding LineTotal, StringFormat=N0, ConverterCulture=en-US}" Width="80" />
+                            <DataGridTextColumn Header="الإجمالي" Binding="{Binding LineTotal, Mode=OneWay, StringFormat=N0, ConverterCulture=en-US}" Width="80" />
                         </DataGrid.Columns>
                     </DataGrid>
                     <TextBlock x:Name="DetailsFooterText" Grid.Row="3" Text="اختر فاتورة لعرض أصنافها" FontWeight="Bold"

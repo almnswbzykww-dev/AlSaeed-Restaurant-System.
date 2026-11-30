@@ -48,7 +48,7 @@
                             <DataGridTextColumn Header="اسم الشركة / المورد" Binding="{Binding SupplierName}" Width="*" />
                             <DataGridTextColumn Header="الإجمالي" Binding="{Binding TotalAmount, StringFormat=0.##, ConverterCulture=en-US}" Width="95" />
                             <DataGridTextColumn Header="المدفوع" Binding="{Binding PaidAmount, StringFormat=0.##, ConverterCulture=en-US}" Width="95" />
-                            <DataGridTextColumn Header="المتبقي" Binding="{Binding RemainingAmount, StringFormat=0.##, ConverterCulture=en-US}" Width="95" />
+                            <DataGridTextColumn Header="المتبقي" Binding="{Binding RemainingAmount, Mode=OneWay, StringFormat=0.##, ConverterCulture=en-US}" Width="95" />
                         </DataGrid.Columns>
                     </DataGrid>
                 </Grid>
@@ -131,7 +131,7 @@
                             <DataGridTextColumn Header="الصنف" Binding="{Binding ProductName}" Width="*" />
                             <DataGridTextColumn Header="الكمية" Binding="{Binding Quantity, StringFormat=0.##, ConverterCulture=en-US}" Width="70" />
                             <DataGridTextColumn Header="السعر" Binding="{Binding UnitCost, StringFormat=0.##, ConverterCulture=en-US}" Width="80" />
-                            <DataGridTextColumn Header="الإجمالي" Binding="{Binding LineTotal, StringFormat=0.##, ConverterCulture=en-US}" Width="90" />
+                            <DataGridTextColumn Header="الإجمالي" Binding="{Binding LineTotal, Mode=OneWay, StringFormat=0.##, ConverterCulture=en-US}" Width="90" />
                         </DataGrid.Columns>
                     </DataGrid>
 

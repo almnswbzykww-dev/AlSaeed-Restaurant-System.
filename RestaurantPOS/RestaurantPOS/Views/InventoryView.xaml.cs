@@ -10,10 +10,13 @@ namespace RestaurantPOS.Views;
 public partial class InventoryView : UserControl, IRefreshableView
 {
     private readonly InventoryAndPurchaseService _service = new();
+    private bool _isInitializing = true;
 
     public InventoryView()
     {
+        _isInitializing = true;
         InitializeComponent();
+        _isInitializing = false;
         AdjustBtn.IsEnabled = AppSession.IsAdmin;
         AddInventoryBtn.IsEnabled = AppSession.IsAdmin;
         DeleteInventoryBtn.IsEnabled = AppSession.IsAdmin;
@@ -24,18 +27,19 @@ public partial class InventoryView : UserControl, IRefreshableView
 
     private void LoadData()
     {
+        if (_isInitializing) return;
         var all = _service.GetProducts(includeInactive: false);
         int lowCount = all.Count(p => p.IsLowStock);
         if (lowCount > 0)
         {
             LowStockBanner.Text = $"تنبيه: كمية {lowCount} أصناف وصلت إلى حد التنبيه أو أقل!";
-            LowStockBanner.Foreground = (Brush)FindResource("DangerBrush");
+            LowStockBanner.Foreground = TryFindResource("DangerBrush") as Brush ?? new SolidColorBrush(Color.FromRgb(198, 40, 56));
             LowStockAlertBox.Background = new SolidColorBrush(Color.FromRgb(253, 236, 236));
         }
         else
         {
             LowStockBanner.Text = "جميع الأصناف ضمن الحد الآمن للمخزون";
-            LowStockBanner.Foreground = (Brush)FindResource("SuccessBrush");
+            LowStockBanner.Foreground = TryFindResource("SuccessBrush") as Brush ?? new SolidColorBrush(Color.FromRgb(27, 122, 67));
             LowStockAlertBox.Background = new SolidColorBrush(Color.FromRgb(234, 247, 239));
         }
 
@@ -46,7 +50,10 @@ public partial class InventoryView : UserControl, IRefreshableView
         TransactionsGrid.ItemsSource = _service.GetInventoryTransactions();
     }
 
-    private void FilterChanged(object sender, RoutedEventArgs e) => LoadData();
+    private void FilterChanged(object sender, RoutedEventArgs e)
+    {
+        if (!_isInitializing) LoadData();
+    }
     private void RefreshBtn_Click(object sender, RoutedEventArgs e) => LoadData();
 
     private void AddInventoryBtn_Click(object sender, RoutedEventArgs e)

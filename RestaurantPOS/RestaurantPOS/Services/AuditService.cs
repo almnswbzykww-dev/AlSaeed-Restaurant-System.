@@ -22,9 +22,9 @@ public static class AuditService
             });
             db.SaveChanges();
         }
-        catch
+        catch (Exception ex)
         {
-            // Logging should never crash primary operations
+            AppLogger.LogWarning("AuditService.Log", $"Failed to record audit entry '{action}' on '{entityName}'", ex);
         }
     }
 }

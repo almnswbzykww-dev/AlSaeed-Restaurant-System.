@@ -15,10 +15,13 @@ public partial class ShiftDialogWindow : Window
     private readonly bool _isOpening;
     private readonly ShiftService _shiftService = new();
     private CashierShift? _liveShift;
+    private bool _isInitializing = true;
 
     public ShiftDialogWindow(bool isOpening)
     {
+        _isInitializing = true;
         InitializeComponent();
+        _isInitializing = false;
         _isOpening = isOpening;
 
         if (_isOpening)
@@ -65,19 +68,22 @@ public partial class ShiftDialogWindow : Window
         UpdateDiff();
     }
 
-    private void ActualBalanceBox_TextChanged(object sender, TextChangedEventArgs e) => UpdateDiff();
+    private void ActualBalanceBox_TextChanged(object sender, TextChangedEventArgs e)
+    {
+        if (!_isInitializing) UpdateDiff();
+    }
 
     private void UpdateDiff()
     {
-        if (_liveShift == null) return;
+        if (_isInitializing || _liveShift == null || ActualBalanceBox == null || DiffText == null) return;
         var clean = MediaHelper.NormalizeDigits(ActualBalanceBox.Text).Replace(",", ".").Trim();
         if (decimal.TryParse(clean, NumberStyles.Number, Inv, out var actual))
         {
             var diff = actual - _liveShift.ExpectedBalance;
             DiffText.Text = string.Format(Inv, "الفرق: {0:N2}", diff);
             DiffText.Foreground = diff == 0
-                ? (Brush)FindResource("SuccessBrush")
-                : (Brush)FindResource("DangerBrush");
+                ? (TryFindResource("SuccessBrush") as Brush ?? new SolidColorBrush(Color.FromRgb(27, 122, 67)))
+                : (TryFindResource("DangerBrush") as Brush ?? new SolidColorBrush(Color.FromRgb(198, 40, 56)));
         }
     }
 

@@ -10,12 +10,15 @@ namespace RestaurantPOS.Views;
 public partial class LoginWindow : Window
 {
     private readonly AuthService _authService = new();
+    private bool _isInitializing = true;
     private bool _isPasswordVisible;
     private bool _isSyncingPassword;
 
     public LoginWindow()
     {
+        _isInitializing = true;
         InitializeComponent();
+        _isInitializing = false;
         WindowMaximizeHelper.Attach(this);
         LoadBranding();
         StateChanged += LoginWindow_StateChanged;
@@ -104,11 +107,13 @@ public partial class LoginWindow : Window
 
     private void UsernameBox_TextChanged(object sender, TextChangedEventArgs e)
     {
+        if (_isInitializing || UsernamePlaceholder == null || UsernameBox == null) return;
         UsernamePlaceholder.Visibility = string.IsNullOrEmpty(UsernameBox.Text) ? Visibility.Visible : Visibility.Collapsed;
     }
 
     private void PasswordBox_PasswordChanged(object sender, RoutedEventArgs e)
     {
+        if (_isInitializing || PasswordBox == null || PasswordVisibleBox == null || PasswordPlaceholder == null) return;
         if (!_isSyncingPassword)
         {
             _isSyncingPassword = true;
@@ -120,6 +125,7 @@ public partial class LoginWindow : Window
 
     private void PasswordVisibleBox_TextChanged(object sender, TextChangedEventArgs e)
     {
+        if (_isInitializing || PasswordBox == null || PasswordVisibleBox == null || PasswordPlaceholder == null) return;
         if (!_isSyncingPassword)
         {
             _isSyncingPassword = true;
@@ -139,7 +145,8 @@ public partial class LoginWindow : Window
             _isSyncingPassword = false;
             PasswordBox.Visibility = Visibility.Collapsed;
             PasswordVisibleBox.Visibility = Visibility.Visible;
-            EyeIconPath.Data = (Geometry)FindResource("IconEyeOff");
+            if (TryFindResource("IconEyeOff") is Geometry eyeOffGeo)
+                EyeIconPath.Data = eyeOffGeo;
             PasswordVisibleBox.Focus();
             PasswordVisibleBox.CaretIndex = PasswordVisibleBox.Text.Length;
         }
@@ -150,7 +157,8 @@ public partial class LoginWindow : Window
             _isSyncingPassword = false;
             PasswordVisibleBox.Visibility = Visibility.Collapsed;
             PasswordBox.Visibility = Visibility.Visible;
-            EyeIconPath.Data = (Geometry)FindResource("IconEye");
+            if (TryFindResource("IconEye") is Geometry eyeGeo)
+                EyeIconPath.Data = eyeGeo;
             PasswordBox.Focus();
         }
     }

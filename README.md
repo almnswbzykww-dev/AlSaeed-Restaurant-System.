@@ -2,7 +2,7 @@
 
 نظام متكامل لنقاط البيع (POS) وإدارة المطاعم بواجهة عربية احترافية (**RTL**) وهوية أرجوانية وذهبية، يعمل **بدون إنترنت بالكامل (Offline 100%)** ويجمع في مستودع واحد بين:
 
-1. **تطبيق سطح المكتب لنظام Windows (`RestaurantPOS/`)**: مبني بتقنية **C# / .NET 8 / WPF** مع قاعدة بيانات محلية **SQLite** عبر **Entity Framework Core** وتقارير **PDF** و **Excel** ومُثبّت ويندوز مستقل.
+1. **تطبيق سطح المكتب لنظام Windows (`RestaurantPOS/`)**: مبني بتقنية **C# / .NET 10 (WPF)** مع قاعدة بيانات محلية **SQLite** عبر **Entity Framework Core** وتقارير **PDF** و **Excel** ومُثبّت ويندوز مستقل.
 2. **واجهة الويب التفاعلية (`src/`)**: مبنية بتقنية **React 19 + TypeScript + Vite + Tailwind CSS** وتعمل محليًا بالكامل عبر **LocalStorage** و **IndexedDB** مع دعم الطباعة الحرارية وطباعة مستندات A4 وتصدير النسخ الاحتياطية.
 
 ---
@@ -91,7 +91,7 @@
     ├── PublishAndPackage.bat         # سكريبت إنتاج EXE مستقل وحزمة التثبيت
     ├── Database/                     # موقع قاعدة بيانات SQLite المحلية عند التشغيل
     └── RestaurantPOS/
-        ├── RestaurantPOS.csproj      # ملف المشروع (.NET 8 Windows WPF)
+        ├── RestaurantPOS.csproj      # ملف المشروع (.NET 10 Windows WPF)
         ├── Setup.iss                 # ملف إعداد حزمة التثبيت (Inno Setup)
         ├── App.xaml / App.xaml.cs    # تهيئة التطبيق والثقافة وقاعدة البيانات
         ├── Data/                     # AppDbContext و DatabaseInitializer (SQLite)
@@ -136,7 +136,7 @@ npm run build
 ### ثانيًا: تشغيل وبناء نسخة سطح المكتب (Windows C# / WPF)
 
 المتطلبات على جهاز **Windows 10 / 11**:
-- **Visual Studio 2022** (الإصدار 17.8 فأحدث) مع حزمة **.NET Desktop Development**، أو **.NET 8.0 SDK**.
+- **Visual Studio** مع حزمة **.NET Desktop Development**، أو **.NET 10.0 SDK** (`net10.0-windows`).
 - *(اختياري لإنشاء برنامج التثبيت)*: برنامج **Inno Setup 6**.
 
 #### التشغيل المباشر للتطوير
@@ -152,7 +152,7 @@ dotnet publish -c Release -r win-x64 --self-contained true -p:PublishSingleFile=
 
 سيتم إنتاج ملف التشغيل الواحد المضغوط داخل المسار:
 ```text
-RestaurantPOS\RestaurantPOS\bin\Release\net8.0-windows\win-x64\publish\AlSaeedRestaurantPOS.exe
+RestaurantPOS\RestaurantPOS\bin\Release\net10.0-windows\win-x64\publish\AlSaeedRestaurantPOS.exe
 ```
 
 #### إنشاء ملف تثبيت Windows Installer (`SaeedRestaurant_Setup.exe`)
@@ -165,5 +165,5 @@ RestaurantPOS\RestaurantPOS\installer_output\SaeedRestaurant_Setup.exe
 
 ## التقنيات والمكتبات المستخدمة
 
-- **سطح المكتب**: `.NET 8.0 (WPF)`، `Entity Framework Core 8`، `Microsoft.EntityFrameworkCore.Sqlite`، `QuestPDF`، `ClosedXML`، `Inno Setup`.
+- **سطح المكتب**: `.NET 10.0 (WPF)`، `Entity Framework Core 8`، `Microsoft.EntityFrameworkCore.Sqlite`، `QuestPDF`، `ClosedXML`، `Inno Setup`.
 - **واجهة الويب**: `React 19`، `TypeScript`، `Vite`، `Tailwind CSS v4`، `Lucide React`، `JSZip`.

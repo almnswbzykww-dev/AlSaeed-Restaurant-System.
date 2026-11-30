@@ -2,13 +2,13 @@
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
 
     <ResourceDictionary.MergedDictionaries>
-        <ResourceDictionary Source="Colors.xaml" />
-        <ResourceDictionary Source="Icons.xaml" />
-        <ResourceDictionary Source="Buttons.xaml" />
-        <ResourceDictionary Source="TextBoxes.xaml" />
-        <ResourceDictionary Source="DataGrid.xaml" />
-        <ResourceDictionary Source="Cards.xaml" />
-        <ResourceDictionary Source="Windows.xaml" />
+        <ResourceDictionary Source="pack://application:,,,/Resources/Colors.xaml" />
+        <ResourceDictionary Source="pack://application:,,,/Resources/Icons.xaml" />
+        <ResourceDictionary Source="pack://application:,,,/Resources/Buttons.xaml" />
+        <ResourceDictionary Source="pack://application:,,,/Resources/TextBoxes.xaml" />
+        <ResourceDictionary Source="pack://application:,,,/Resources/DataGrid.xaml" />
+        <ResourceDictionary Source="pack://application:,,,/Resources/Cards.xaml" />
+        <ResourceDictionary Source="pack://application:,,,/Resources/Windows.xaml" />
     </ResourceDictionary.MergedDictionaries>
 
     <Style TargetType="Control">

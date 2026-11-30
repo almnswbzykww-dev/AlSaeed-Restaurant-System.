@@ -51,7 +51,7 @@
                               BorderThickness="0" GridLinesVisibility="All"
                               HorizontalGridLinesBrush="#8D68BA" VerticalGridLinesBrush="#8D68BA">
                         <DataGrid.Columns>
-                            <DataGridTextColumn Header="م" Binding="{Binding RowNumber}" Width="50" />
+                            <DataGridTextColumn Header="م" Binding="{Binding RowNumber, Mode=OneWay}" Width="50" />
                             <DataGridTemplateColumn Header="الوجبة" Width="*">
                                 <DataGridTemplateColumn.CellTemplate>
                                     <DataTemplate>
@@ -68,10 +68,10 @@
                                     </DataTemplate>
                                 </DataGridTemplateColumn.CellTemplate>
                             </DataGridTemplateColumn>
-                            <DataGridTextColumn Header="الكمية" Binding="{Binding Quantity, StringFormat=0.##, ConverterCulture=en-US}" Width="75" />
-                            <DataGridTextColumn Header="السعر" Binding="{Binding UnitPrice, StringFormat=N0, ConverterCulture=en-US}" Width="85" />
-                            <DataGridTextColumn Header="الخصم" Binding="{Binding DiscountAmount, StringFormat=N0, ConverterCulture=en-US}" Width="75" />
-                            <DataGridTextColumn Header="الإجمالي" Binding="{Binding LineTotal, StringFormat=N0, ConverterCulture=en-US}" Width="95" />
+                            <DataGridTextColumn Header="الكمية" Binding="{Binding Quantity, Mode=OneWay, StringFormat=0.##, ConverterCulture=en-US}" Width="75" />
+                            <DataGridTextColumn Header="السعر" Binding="{Binding UnitPrice, Mode=OneWay, StringFormat=N0, ConverterCulture=en-US}" Width="85" />
+                            <DataGridTextColumn Header="الخصم" Binding="{Binding DiscountAmount, Mode=OneWay, StringFormat=N0, ConverterCulture=en-US}" Width="75" />
+                            <DataGridTextColumn Header="الإجمالي" Binding="{Binding LineTotal, Mode=OneWay, StringFormat=N0, ConverterCulture=en-US}" Width="95" />
                         </DataGrid.Columns>
                     </DataGrid>
                 </Grid>
