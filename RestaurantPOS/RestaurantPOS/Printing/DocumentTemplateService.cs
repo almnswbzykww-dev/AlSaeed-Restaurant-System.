@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Linq;
 using System.Security.Cryptography;
 using System.Text;
 using System.Windows;
@@ -1356,9 +1357,10 @@ public static class DocumentTemplateService
     {
         var cur = AppSession.CurrentSettings?.CurrencySymbol ?? string.Empty;
         var rows = new List<DocumentRowDef>();
-        for (int i = 0; i < p.Items.Count; i++)
+        var items = p.Items.ToList();
+        for (int i = 0; i < items.Count; i++)
         {
-            var it = p.Items[i];
+            var it = items[i];
             rows.Add(new DocumentRowDef(
             [
                 (i + 1).ToString(Inv),

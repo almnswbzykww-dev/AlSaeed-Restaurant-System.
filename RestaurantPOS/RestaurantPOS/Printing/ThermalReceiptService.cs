@@ -215,7 +215,7 @@ public class ThermalReceiptService
                     : UniversalPrintHelper.GetDefaultPrinterName();
 
                 var cRes = PrintSingleInvoiceCopy(invoice, settings, "نسخة العميل", targetPrinter);
-                var rRes = cRes.Success ? PrintSingleInvoiceCopy(invoice, settings, "نسخة المطعم", targetPrinter) : (false, cRes.Message);
+                var rRes = cRes.Success ? PrintSingleInvoiceCopy(invoice, settings, "نسخة المطعم", targetPrinter) : (Success: false, Message: cRes.Message);
                 if (cRes.Success && rRes.Success)
                 {
                     ToastService.ShowSuccess($"تمت طباعة نسختي الفاتورة {invoice.InvoiceNumber} (نسخة العميل + نسخة المطعم).");
@@ -336,7 +336,7 @@ public class ThermalReceiptService
         if (!string.IsNullOrWhiteSpace(targetPrinter))
         {
             var c = PrintSingleInvoiceCopy(sampleInvoice, settings, "نسخة العميل (تجربة)", targetPrinter);
-            var r = c.Success ? PrintSingleInvoiceCopy(sampleInvoice, settings, "نسخة المطعم (تجربة)", targetPrinter) : (false, c.Message);
+            var r = c.Success ? PrintSingleInvoiceCopy(sampleInvoice, settings, "نسخة المطعم (تجربة)", targetPrinter) : (Success: false, Message: c.Message);
             if (c.Success && r.Success)
                 return (true, $"تمت طباعة الفاتورة التجريبية بنجاح على الطابعة: {targetPrinter}");
         }
