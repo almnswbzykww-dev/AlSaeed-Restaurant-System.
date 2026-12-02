@@ -31,13 +31,9 @@ public partial class MainWindow : Window
         ApplySessionInfo();
         ApplyRolePermissions();
 
-        _statusTimer = new DispatcherTimer(DispatcherPriority.Background) { Interval = TimeSpan.FromSeconds(1) };
-        _statusTimer.Tick += (_, _) =>
-        {
-            var now = DateTime.Now;
-            BannerDateText.Text = now.ToString("dd/MM/yyyy", CultureInfo.InvariantCulture);
-            BannerTimeText.Text = now.ToString("HH:mm:ss", CultureInfo.InvariantCulture);
-        };
+        _statusTimer = new DispatcherTimer(DispatcherPriority.Normal) { Interval = TimeSpan.FromSeconds(1) };
+        _statusTimer.Tick += (_, _) => UpdateBannerClock();
+        UpdateBannerClock();
         _statusTimer.Start();
 
         NavigateTo(AppSession.GetDefaultStartRoute());
@@ -132,13 +128,21 @@ public partial class MainWindow : Window
 
     private void RefreshPageBtn_Click(object sender, RoutedEventArgs e)
     {
-        new SettingsService().GetSettings();
-        ApplySessionInfo();
-        if (_viewCache.TryGetValue(_currentRoute, out var view) && view is IRefreshableView refreshable)
+        try
         {
-            refreshable.RefreshData();
+            new SettingsService().GetSettings();
+            ApplySessionInfo();
+            if (_viewCache.TryGetValue(_currentRoute, out var view) && view is IRefreshableView refreshable)
+            {
+                refreshable.RefreshData();
+            }
+            ToastService.ShowSuccess("تم تحديث الصفحة والبيانات بنجاح.");
         }
-        ToastService.ShowSuccess("تم تحديث الصفحة والبيانات بنجاح.");
+        catch (Exception ex)
+        {
+            AppLogger.LogError("MainWindow.RefreshPageBtn_Click", ex);
+            ToastService.ShowError($"تعذر تحديث الصفحة: {ex.Message}");
+        }
     }
 
     private void MoreModulesToggleBtn_Click(object sender, RoutedEventArgs e)
@@ -162,23 +166,36 @@ public partial class MainWindow : Window
         SidebarPromoImage.Source = hero;
 
         BannerCashierText.Text = AppSession.CurrentCashierName;
-        var now = DateTime.Now;
-        BannerDateText.Text = now.ToString("dd/MM/yyyy", CultureInfo.InvariantCulture);
-        BannerTimeText.Text = now.ToString("HH:mm:ss", CultureInfo.InvariantCulture);
+        UpdateBannerClock();
         UpdateShiftBadge();
         RefreshFooterStats();
     }
 
+    private void UpdateBannerClock()
+    {
+        var now = DateTime.Now;
+        BannerDateText.Text = now.ToString("dd/MM/yyyy", CultureInfo.InvariantCulture);
+        BannerTimeText.Text = AppSession.FormatArabicTime12H(now);
+    }
+
     public void RefreshFooterStats()
     {
-        // Bottom footer displays fixed attribution badge: برمجة وتصميم المهندس / زكريا
+        // Bottom footer displays fixed attribution badge: برمجة وتطوير المهندس/ زكريا العزعزي
     }
 
     private void UpdateShiftBadge()
     {
-        HeaderShiftBtn.Content = AppSession.ActiveShift != null
-            ? "الوردية: مفتوحة (إغلاق)"
-            : "الوردية: مغلقة (فتح)";
+        if (AppSession.ActiveShift != null)
+        {
+            var openStr = AppSession.FormatArabicDateTime12H(AppSession.ActiveShift.OpenedAt);
+            HeaderShiftBtn.Content = "الوردية: مفتوحة (إغلاق)";
+            HeaderShiftBtn.ToolTip = $"مفتوحة للكاشير: {AppSession.ActiveShift.CashierName} | {openStr}";
+        }
+        else
+        {
+            HeaderShiftBtn.Content = "الوردية: مغلقة (فتح)";
+            HeaderShiftBtn.ToolTip = "اضغط لفتح وردية كاشير جديدة";
+        }
     }
 
     private static Visibility RouteVis(string route)
@@ -238,23 +255,6 @@ public partial class MainWindow : Window
             return;
         }
 
-        _currentRoute = route;
-
-        foreach (var child in NavStackPanel.Children.OfType<Button>())
-        {
-            child.Tag = string.Equals(child.CommandParameter?.ToString(), route, StringComparison.Ordinal)
-                ? "Active"
-                : null;
-        }
-        foreach (var child in ExtraModulesPanel.Children.OfType<Button>())
-        {
-            child.Tag = string.Equals(child.CommandParameter?.ToString(), route, StringComparison.Ordinal)
-                ? "Active"
-                : null;
-        }
-
-        BannerCustomerCard.Visibility = route == "Cashier" ? Visibility.Visible : Visibility.Collapsed;
-
         // Single-instance view cache: focuses existing view & refreshes live SQLite data without creating duplicates
         try
         {
@@ -294,6 +294,23 @@ public partial class MainWindow : Window
             ToastService.ShowError($"تعذر فتح شاشة «{route}»: {ex.Message}");
             return;
         }
+
+        _currentRoute = route;
+
+        foreach (var child in NavStackPanel.Children.OfType<Button>())
+        {
+            child.Tag = string.Equals(child.CommandParameter?.ToString(), route, StringComparison.Ordinal)
+                ? "Active"
+                : null;
+        }
+        foreach (var child in ExtraModulesPanel.Children.OfType<Button>())
+        {
+            child.Tag = string.Equals(child.CommandParameter?.ToString(), route, StringComparison.Ordinal)
+                ? "Active"
+                : null;
+        }
+
+        BannerCustomerCard.Visibility = route == "Cashier" ? Visibility.Visible : Visibility.Collapsed;
 
         WindowTitleText.Text = route switch
         {

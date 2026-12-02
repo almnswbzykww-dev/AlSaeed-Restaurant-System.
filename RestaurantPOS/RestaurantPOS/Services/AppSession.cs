@@ -39,7 +39,8 @@ public static class AppSession
 
     public static string GetDefaultStartRoute()
     {
-        if (IsAdmin || CanAccessRoute("Cashier")) return "Cashier";
+        if (IsAdmin) return "Dashboard";
+        if (CanAccessRoute("Cashier")) return "Cashier";
         foreach (var route in AllNavigationRoutes)
         {
             if (CanAccessRoute(route))
@@ -53,6 +54,70 @@ public static class AppSession
 
     public static void NotifySettingsChanged() => SettingsChanged?.Invoke();
     public static void NotifyShiftChanged() => ShiftChanged?.Invoke();
+
+    public static string FormatArabicDateTime12H(DateTime dt)
+    {
+        var period = dt.Hour < 12 ? "صباحًا" : "مساءً";
+        var inv = System.Globalization.CultureInfo.InvariantCulture;
+        return $"{dt.ToString("dd/MM/yyyy", inv)} — الساعة {dt.ToString("hh:mm:ss", inv)} {period}";
+    }
+
+    public static string FormatArabicTime12H(DateTime dt)
+    {
+        var period = dt.Hour < 12 ? "صباحًا" : "مساءً";
+        var inv = System.Globalization.CultureInfo.InvariantCulture;
+        return $"{dt.ToString("hh:mm:ss", inv)} {period}";
+    }
+
+    public static Dictionary<string, bool> ParseDocFieldPreferences(DocumentType docType, string? raw = null)
+    {
+        var result = new Dictionary<string, bool>(StringComparer.OrdinalIgnoreCase);
+        foreach (var f in DocumentFieldCatalog.GetConfigurableFields(docType))
+            result[f.Key] = true;
+
+        var prefs = raw ?? CurrentSettings?.DocFieldPreferences;
+        if (string.IsNullOrWhiteSpace(prefs)) return result;
+
+        var prefix = docType.ToString() + ":";
+        foreach (var section in prefs.Split(';', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+        {
+            if (!section.StartsWith(prefix, StringComparison.OrdinalIgnoreCase)) continue;
+            var body = section[prefix.Length..];
+            foreach (var pair in body.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+            {
+                var eq = pair.IndexOf('=');
+                if (eq <= 0) continue;
+                var k = pair[..eq].Trim();
+                var v = pair[(eq + 1)..].Trim();
+                result[k] = v != "0";
+            }
+        }
+        return result;
+    }
+
+    public static bool IsDocFieldEnabled(DocumentType docType, string fieldKey, Setting? overrideSettings = null)
+    {
+        var raw = (overrideSettings ?? CurrentSettings)?.DocFieldPreferences;
+        var map = ParseDocFieldPreferences(docType, raw);
+        return !map.TryGetValue(fieldKey, out var enabled) || enabled;
+    }
+
+    public static string UpsertDocFieldPreferences(string? existingRaw, DocumentType docType, IDictionary<string, bool> values)
+    {
+        var sections = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        if (!string.IsNullOrWhiteSpace(existingRaw))
+        {
+            foreach (var sec in existingRaw.Split(';', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+            {
+                var colon = sec.IndexOf(':');
+                if (colon > 0)
+                    sections[sec[..colon].Trim()] = sec[(colon + 1)..].Trim();
+            }
+        }
+
+        sections[docType.ToString()] = string.Join(",", values.Select(kv => $"{kv.Key}={(kv.Value ? "1" : "0")}"));
+        return string.Join(";", sections.Select(kv => $"{kv.Key}:{kv.Value}"));
+    }
 
     public static void Clear()
     {
@@ -102,8 +167,13 @@ public static class MediaHelper
         }
     }
 
+    public const string RemovedImageSentinel = "__NONE__";
+
     public static ImageSource? LoadSafeImage(string? customPath, string fallbackPath, string? base64Data = null)
     {
+        if (string.Equals(customPath, RemovedImageSentinel, StringComparison.Ordinal))
+            return null;
+
         if (!string.IsNullOrWhiteSpace(customPath) && File.Exists(customPath))
         {
             try

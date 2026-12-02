@@ -55,12 +55,12 @@
                     </Style>
                 </DataGrid.RowStyle>
                 <DataGrid.Columns>
-                    <DataGridTextColumn Header="الكود" Binding="{Binding Code}" Width="90" />
-                    <DataGridTextColumn Header="الصنف" Binding="{Binding Name}" Width="1.6*" />
+                    <DataGridTextColumn Header="الكود" Binding="{Binding Code, Mode=OneWay}" Width="90" />
+                    <DataGridTextColumn Header="الصنف" Binding="{Binding Name, Mode=OneWay}" Width="1.6*" />
                     <DataGridTextColumn Header="التصنيف" Binding="{Binding CategoryName, Mode=OneWay}" Width="120" />
-                    <DataGridTextColumn Header="الكمية الحالية" Binding="{Binding CurrentStock, StringFormat=0.##, ConverterCulture=en-US}" Width="110" />
-                    <DataGridTextColumn Header="الوحدة" Binding="{Binding Unit}" Width="90" />
-                    <DataGridTextColumn Header="حد التنبيه" Binding="{Binding ReorderLevel, StringFormat=0.##, ConverterCulture=en-US}" Width="110" />
+                    <DataGridTextColumn Header="الكمية الحالية" Binding="{Binding CurrentStock, Mode=OneWay, StringFormat=0.##, ConverterCulture=en-US}" Width="110" />
+                    <DataGridTextColumn Header="الوحدة" Binding="{Binding Unit, Mode=OneWay}" Width="90" />
+                    <DataGridTextColumn Header="حد التنبيه" Binding="{Binding ReorderLevel, Mode=OneWay, StringFormat=0.##, ConverterCulture=en-US}" Width="110" />
                     <DataGridCheckBoxColumn Header="تنبيه انخفاض" Binding="{Binding IsLowStock, Mode=OneWay}" Width="95" />
                 </DataGrid.Columns>
             </DataGrid>
@@ -76,13 +76,13 @@
                 <TextBlock Grid.Row="0" Text="آخر حركات المخزون (بيع / شراء / جرد)" FontWeight="Bold" FontSize="14.5" Foreground="{StaticResource PurplePrimaryBrush}" />
                 <DataGrid x:Name="TransactionsGrid" Grid.Row="2" IsReadOnly="True">
                     <DataGrid.Columns>
-                        <DataGridTextColumn Header="التاريخ والوقت" Binding="{Binding CreatedAt, StringFormat=dd/MM/yyyy HH:mm, ConverterCulture=en-US}" Width="135" />
-                        <DataGridTextColumn Header="الصنف" Binding="{Binding ProductName}" Width="1.4*" />
+                        <DataGridTextColumn Header="التاريخ والوقت" Binding="{Binding CreatedAt, Mode=OneWay, StringFormat=dd/MM/yyyy HH:mm, ConverterCulture=en-US}" Width="135" />
+                        <DataGridTextColumn Header="الصنف" Binding="{Binding ProductName, Mode=OneWay}" Width="1.4*" />
                         <DataGridTextColumn Header="العملية" Binding="{Binding TransactionTypeArabic, Mode=OneWay}" Width="95" />
-                        <DataGridTextColumn Header="التغير" Binding="{Binding QuantityChange, StringFormat=+0.##;-0.##;0, ConverterCulture=en-US}" Width="80" />
-                        <DataGridTextColumn Header="قبل" Binding="{Binding StockBefore, StringFormat=0.##, ConverterCulture=en-US}" Width="75" />
-                        <DataGridTextColumn Header="بعد" Binding="{Binding StockAfter, StringFormat=0.##, ConverterCulture=en-US}" Width="75" />
-                        <DataGridTextColumn Header="ملاحظات" Binding="{Binding Notes}" Width="1.5*" />
+                        <DataGridTextColumn Header="التغير" Binding="{Binding QuantityChange, Mode=OneWay, StringFormat=+0.##;-0.##;0, ConverterCulture=en-US}" Width="80" />
+                        <DataGridTextColumn Header="قبل" Binding="{Binding StockBefore, Mode=OneWay, StringFormat=0.##, ConverterCulture=en-US}" Width="75" />
+                        <DataGridTextColumn Header="بعد" Binding="{Binding StockAfter, Mode=OneWay, StringFormat=0.##, ConverterCulture=en-US}" Width="75" />
+                        <DataGridTextColumn Header="ملاحظات" Binding="{Binding Notes, Mode=OneWay}" Width="1.5*" />
                     </DataGrid.Columns>
                 </DataGrid>
             </Grid>

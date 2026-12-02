@@ -85,6 +85,8 @@
         <Setter Property="MinHeight" Value="36" />
         <Setter Property="VerticalContentAlignment" Value="Center" />
         <Setter Property="FontSize" Value="13" />
+        <Setter Property="Language" Value="en-GB" />
+        <Setter Property="FlowDirection" Value="LeftToRight" />
     </Style>
 
 </ResourceDictionary>

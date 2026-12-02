@@ -14,12 +14,6 @@
         <controls:PageHeaderBanner Grid.Row="0" PageTitle="إدارة المستخدمين والصلاحيات" IconGeometry="{StaticResource IconUsers}">
             <controls:PageHeaderBanner.RightContent>
                 <StackPanel x:Name="AdminBannerActions" Orientation="Horizontal">
-                    <Button Style="{StaticResource PrimaryButtonStyle}" Margin="0,0,8,0" Padding="14,6" Click="NewBtn_Click">
-                        <StackPanel Orientation="Horizontal">
-                            <Path Data="{StaticResource IconPlus}" Fill="White" Width="13" Height="13" Stretch="Uniform" Margin="0,0,6,0" />
-                            <TextBlock Text="إضافة مستخدم جديد" />
-                        </StackPanel>
-                    </Button>
                     <Button Style="{StaticResource SecondaryButtonStyle}" Margin="0,0,8,0" Padding="12,6" Click="ChangeUserPasswordBtn_Click">
                         <StackPanel Orientation="Horizontal">
                             <Path Data="{StaticResource IconLock}" Fill="{StaticResource PurplePrimaryBrush}" Width="13" Height="13" Stretch="Uniform" Margin="0,0,6,0" />
@@ -92,23 +86,23 @@
                 <ScrollViewer VerticalScrollBarVisibility="Auto">
                     <StackPanel>
                         <Border Background="{StaticResource PurpleHeaderGradient}" CornerRadius="8" Padding="12,8" Margin="0,0,0,12">
-                            <TextBlock x:Name="UserFormTitle" Text="إضافة مستخدم جديد" Foreground="White" FontWeight="Bold" FontSize="14.5" />
+                            <TextBlock x:Name="UserFormTitle" Text="تعديل بيانات المستخدم" Foreground="White" FontWeight="Bold" FontSize="14.5" />
                         </Border>
 
                         <Border Background="#F6F0FC" BorderBrush="{StaticResource BorderBrushMain}" BorderThickness="1" CornerRadius="6" Padding="10,6" Margin="0,0,0,10">
-                            <TextBlock x:Name="UserNumberBadgeText" Text="رقم المستخدم الجديد: 3" FontWeight="Bold" Foreground="{StaticResource PurplePrimaryBrush}" FontSize="12.5" />
+                            <TextBlock x:Name="UserNumberBadgeText" Text="اختر مستخدمًا من الجدول لتعديل بياناته" FontWeight="Bold" Foreground="{StaticResource PurplePrimaryBrush}" FontSize="12.5" />
                         </Border>
 
                         <TextBlock Text="رقم / اسم المستخدم (لتسجيل الدخول):" FontWeight="SemiBold" Margin="0,0,0,4" />
-                        <TextBox x:Name="UsernameBox" Margin="0,0,0,8" />
+                        <TextBox x:Name="UsernameBox" IsReadOnly="True" Background="#F4F1F8" Margin="0,0,0,8" />
 
                         <TextBlock Text="الاسم الكامل (يظهر في الفواتير):" FontWeight="SemiBold" Margin="0,0,0,4" />
                         <TextBox x:Name="DisplayNameBox" Margin="0,0,0,8" />
 
-                        <TextBlock Text="كلمة المرور:" FontWeight="SemiBold" Margin="0,0,0,4" />
+                        <TextBlock Text="كلمة المرور الجديدة (اختياري):" FontWeight="SemiBold" Margin="0,0,0,4" />
                         <PasswordBox x:Name="PasswordBox" Margin="0,0,0,8" />
 
-                        <TextBlock Text="تأكيد كلمة المرور:" FontWeight="SemiBold" Margin="0,0,0,4" />
+                        <TextBlock Text="تأكيد كلمة المرور الجديدة:" FontWeight="SemiBold" Margin="0,0,0,4" />
                         <PasswordBox x:Name="ConfirmPasswordBox" Margin="0,0,0,8" />
 
                         <TextBlock Text="الصلاحية:" FontWeight="SemiBold" Margin="0,0,0,4" />
@@ -119,20 +113,12 @@
 
                         <CheckBox x:Name="IsActiveCheck" Content="الحساب نشط" IsChecked="True" Margin="0,4,0,14" />
 
-                        <UniformGrid Columns="2">
-                            <Button Style="{StaticResource PrimaryButtonStyle}" Margin="3" Click="SaveBtn_Click">
-                                <StackPanel Orientation="Horizontal">
-                                    <Path Data="{StaticResource IconSave}" Fill="White" Width="14" Height="14" Stretch="Uniform" Margin="0,0,6,0" />
-                                    <TextBlock Text="حفظ المستخدم" />
-                                </StackPanel>
-                            </Button>
-                            <Button Style="{StaticResource SecondaryButtonStyle}" Margin="3" Click="NewBtn_Click">
-                                <StackPanel Orientation="Horizontal">
-                                    <Path Data="{StaticResource IconPlus}" Fill="{StaticResource PurplePrimaryBrush}" Width="13" Height="13" Stretch="Uniform" Margin="0,0,6,0" />
-                                    <TextBlock Text="إضافة مستخدم جديد" />
-                                </StackPanel>
-                            </Button>
-                        </UniformGrid>
+                        <Button Style="{StaticResource PrimaryButtonStyle}" Height="42" Click="SaveBtn_Click">
+                            <StackPanel Orientation="Horizontal">
+                                <Path Data="{StaticResource IconSave}" Fill="White" Width="14" Height="14" Stretch="Uniform" Margin="0,0,6,0" />
+                                <TextBlock Text="حفظ تعديلات المستخدم" />
+                            </StackPanel>
+                        </Button>
                     </StackPanel>
                 </ScrollViewer>
             </Border>

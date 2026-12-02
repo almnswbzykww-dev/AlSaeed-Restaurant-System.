@@ -22,6 +22,14 @@ public class UnifiedExpenseRow
     public string ReferenceNo { get; set; } = string.Empty;
     public string UserName { get; set; } = string.Empty;
     public string Status { get; set; } = "مكتمل";
+    public string VoucherKind { get; set; } = "سند صرف";
+    public string PropertyType { get; set; } = string.Empty;
+    public string DueDateText { get; set; } = string.Empty;
+    public decimal? PreviousReading { get; set; }
+    public decimal? CurrentReading { get; set; }
+    public decimal? Consumption { get; set; }
+    public decimal? TotalDue { get; set; }
+    public decimal? RemainingAmount { get; set; }
     public bool IsEmployeeLinked => EmployeeTransactionId.HasValue;
     public Expense? RawExpense { get; set; }
     public EmployeeTransaction? RawEmployeeTransaction { get; set; }
@@ -418,6 +426,44 @@ public class InventoryAndPurchaseService
         return db.Purchases.Include(p => p.Items).AsNoTracking().OrderByDescending(p => p.PurchaseDate).Take(150).ToList();
     }
 
+    public List<Purchase> GetSupplierPurchases(int supplierId, DateTime? fromDate = null, DateTime? toDate = null)
+    {
+        using var db = new AppDbContext();
+        var q = db.Purchases.Include(p => p.Items).AsNoTracking().Where(p => p.SupplierId == supplierId);
+        if (fromDate.HasValue)
+        {
+            var start = fromDate.Value.Date;
+            q = q.Where(p => p.PurchaseDate >= start);
+        }
+        if (toDate.HasValue)
+        {
+            var end = toDate.Value.Date.AddDays(1);
+            q = q.Where(p => p.PurchaseDate < end);
+        }
+        return q.OrderBy(p => p.PurchaseDate).ToList();
+    }
+
+    public List<Purchase> GetCompanyPurchases(string companyName, DateTime? fromDate = null, DateTime? toDate = null)
+    {
+        var clean = companyName?.Trim() ?? string.Empty;
+        if (string.IsNullOrWhiteSpace(clean)) return new List<Purchase>();
+
+        using var db = new AppDbContext();
+        var q = db.Purchases.Include(p => p.Items).AsNoTracking()
+            .Where(p => p.SupplierName != null && p.SupplierName.Contains(clean));
+        if (fromDate.HasValue)
+        {
+            var start = fromDate.Value.Date;
+            q = q.Where(p => p.PurchaseDate >= start);
+        }
+        if (toDate.HasValue)
+        {
+            var end = toDate.Value.Date.AddDays(1);
+            q = q.Where(p => p.PurchaseDate < end);
+        }
+        return q.OrderBy(p => p.PurchaseDate).ToList();
+    }
+
     public (bool Success, string Message, Purchase? SavedPurchase) SavePurchase(string supplierName, string invoiceNumber, DateTime purchaseDate, List<PurchaseItem> items, decimal paidAmount, string? notes)
     {
         var cleanSupplier = supplierName?.Trim() ?? string.Empty;
@@ -613,6 +659,14 @@ public class InventoryAndPurchaseService
                 ReferenceNo = ex.ReferenceNo ?? string.Empty,
                 UserName = ex.UserName,
                 Status = string.IsNullOrWhiteSpace(ex.Status) ? "مكتمل" : ex.Status,
+                VoucherKind = string.IsNullOrWhiteSpace(ex.VoucherKind) ? "سند صرف" : ex.VoucherKind,
+                PropertyType = ex.PropertyType ?? string.Empty,
+                DueDateText = ex.DueDateText ?? string.Empty,
+                PreviousReading = ex.PreviousReading,
+                CurrentReading = ex.CurrentReading,
+                Consumption = ex.Consumption,
+                TotalDue = ex.TotalDue,
+                RemainingAmount = ex.RemainingAmount,
                 RawExpense = ex,
                 RawEmployeeTransaction = linkedEmp
             });
@@ -688,10 +742,18 @@ public class InventoryAndPurchaseService
         string paymentMethod,
         string billingMonth,
         string referenceNo,
-        string subType)
+        string subType,
+        string voucherKind = "سند صرف",
+        string propertyType = "",
+        string dueDateText = "",
+        decimal? previousReading = null,
+        decimal? currentReading = null,
+        decimal? consumption = null,
+        decimal? totalDue = null,
+        decimal? remainingAmount = null)
     {
         if (amount <= 0 || amount > 100000000m)
-            return (false, "يجب أن يكون مبلغ المصروف منطقياً وأكبر من صفر.", null);
+            return (false, "يجب أن يكون مبلغ السند منطقياً وأكبر من صفر.", null);
 
         var catClean = string.IsNullOrWhiteSpace(category) ? "أخرى" : category.Trim();
         var recipClean = recipientName?.Trim() ?? string.Empty;
@@ -701,11 +763,20 @@ public class InventoryAndPurchaseService
             : MediaHelper.NormalizeDigits(billingMonth).Trim();
         var payClean = string.IsNullOrWhiteSpace(paymentMethod) ? "نقدي" : paymentMethod.Trim();
         var subClean = string.IsNullOrWhiteSpace(subType) ? catClean : subType.Trim();
+        var kindClean = string.IsNullOrWhiteSpace(voucherKind) ? "سند صرف" : voucherKind.Trim();
 
         if (catClean == "إيجار" && string.IsNullOrWhiteSpace(recipClean))
             return (false, "يرجى إدخال اسم المؤجر / العقار.", null);
         if ((catClean == "كهرباء" || catClean == "ماء") && string.IsNullOrWhiteSpace(recipClean) && string.IsNullOrWhiteSpace(refClean))
             return (false, "يرجى إدخال الجهة / الموفر أو رقم العداد.", null);
+
+        decimal? calcConsumption = consumption;
+        if (!calcConsumption.HasValue && previousReading.HasValue && currentReading.HasValue && currentReading.Value >= previousReading.Value)
+            calcConsumption = currentReading.Value - previousReading.Value;
+
+        decimal? calcRemaining = remainingAmount;
+        if (!calcRemaining.HasValue && totalDue.HasValue && totalDue.Value > 0m)
+            calcRemaining = Math.Max(0m, totalDue.Value - amount);
 
         using var db = new AppDbContext();
         var expense = new Expense
@@ -719,6 +790,14 @@ public class InventoryAndPurchaseService
             BillingMonth = monthClean,
             ReferenceNo = refClean,
             SubType = subClean,
+            VoucherKind = kindClean,
+            PropertyType = propertyType?.Trim() ?? string.Empty,
+            DueDateText = MediaHelper.NormalizeDigits(dueDateText).Trim(),
+            PreviousReading = previousReading,
+            CurrentReading = currentReading,
+            Consumption = calcConsumption,
+            TotalDue = totalDue,
+            RemainingAmount = calcRemaining,
             Status = "مكتمل",
             UserId = AppSession.CurrentUser?.UserId ?? 1,
             UserName = AppSession.CurrentCashierName,
@@ -727,9 +806,9 @@ public class InventoryAndPurchaseService
         };
         db.Expenses.Add(expense);
         db.SaveChanges();
-        AuditService.Log("إضافة مصروف", "Expense", expense.ExpenseId,
-            $"{expense.Category}: {expense.Amount.ToString("N2", CultureInfo.InvariantCulture)} - {expense.Description}");
-        return (true, "تم تسجيل المصروف بنجاح.", expense);
+        AuditService.Log(kindClean == "سند قبض" ? "إضافة سند قبض" : "إضافة مصروف", "Expense", expense.ExpenseId,
+            $"{kindClean} | {expense.Category}: {expense.Amount.ToString("N2", CultureInfo.InvariantCulture)} - {expense.Description}");
+        return (true, $"تم تسجيل {kindClean} بنجاح.", expense);
     }
 
     public (bool Success, string Message, Expense? UpdatedExpense) UpdateExpense(
@@ -742,10 +821,18 @@ public class InventoryAndPurchaseService
         string paymentMethod,
         string billingMonth,
         string referenceNo,
-        string subType)
+        string subType,
+        string? voucherKind = null,
+        string? propertyType = null,
+        string? dueDateText = null,
+        decimal? previousReading = null,
+        decimal? currentReading = null,
+        decimal? consumption = null,
+        decimal? totalDue = null,
+        decimal? remainingAmount = null)
     {
         if (amount <= 0 || amount > 100000000m)
-            return (false, "يجب أن يكون مبلغ المصروف منطقياً وأكبر من صفر.", null);
+            return (false, "يجب أن يكون مبلغ السند منطقياً وأكبر من صفر.", null);
 
         using var db = new AppDbContext();
         var existing = db.Expenses.FirstOrDefault(e => e.ExpenseId == expenseId);
@@ -762,12 +849,25 @@ public class InventoryAndPurchaseService
             : MediaHelper.NormalizeDigits(billingMonth).Trim();
         existing.ReferenceNo = MediaHelper.NormalizeDigits(referenceNo).Trim();
         existing.SubType = string.IsNullOrWhiteSpace(subType) ? existing.Category : subType.Trim();
+        if (!string.IsNullOrWhiteSpace(voucherKind))
+            existing.VoucherKind = voucherKind.Trim();
+        if (propertyType != null)
+            existing.PropertyType = propertyType.Trim();
+        if (dueDateText != null)
+            existing.DueDateText = MediaHelper.NormalizeDigits(dueDateText).Trim();
+        existing.PreviousReading = previousReading;
+        existing.CurrentReading = currentReading;
+        existing.Consumption = consumption ?? (previousReading.HasValue && currentReading.HasValue && currentReading.Value >= previousReading.Value
+            ? currentReading.Value - previousReading.Value
+            : null);
+        existing.TotalDue = totalDue;
+        existing.RemainingAmount = remainingAmount ?? (totalDue.HasValue && totalDue.Value > 0m ? Math.Max(0m, totalDue.Value - amount) : null);
         existing.Status = "معدل";
         db.SaveChanges();
 
-        AuditService.Log("تعديل مصروف", "Expense", existing.ExpenseId,
-            $"{existing.Category}: {existing.Amount.ToString("N2", CultureInfo.InvariantCulture)} - {existing.Description}");
-        return (true, "تم تعديل المصروف بنجاح.", existing);
+        AuditService.Log("تعديل سند/مصروف", "Expense", existing.ExpenseId,
+            $"{existing.VoucherKind} | {existing.Category}: {existing.Amount.ToString("N2", CultureInfo.InvariantCulture)} - {existing.Description}");
+        return (true, "تم تعديل السند بنجاح.", existing);
     }
 
     public (bool Success, string Message) DeleteExpense(int expenseId)

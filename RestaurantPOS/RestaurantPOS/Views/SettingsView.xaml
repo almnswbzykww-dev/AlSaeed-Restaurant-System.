@@ -79,15 +79,19 @@
                                 </Border>
 
                                 <TextBlock Text="شعار المطعم:" FontWeight="SemiBold" Margin="0,0,0,4" />
-                                <Grid Margin="0,0,0,12">
+                                <Grid Margin="0,0,0,6">
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="*" />
                                         <ColumnDefinition Width="8" />
                                         <ColumnDefinition Width="Auto" />
                                     </Grid.ColumnDefinitions>
                                     <TextBox x:Name="LogoPathBox" Grid.Column="0" IsReadOnly="True" Background="#F4F1F8" />
-                                    <Button Grid.Column="2" Content="تغيير الشعار" Style="{StaticResource PrimaryButtonStyle}" Padding="14,6" Click="BrowseLogoBtn_Click" />
+                                    <Button Grid.Column="2" Content="اختيار / استبدال الشعار" Style="{StaticResource PrimaryButtonStyle}" Padding="12,6" Click="BrowseLogoBtn_Click" />
                                 </Grid>
+                                <UniformGrid Columns="2" Margin="0,0,0,12">
+                                    <Button Content="معاينة الشعار" Style="{StaticResource SecondaryButtonStyle}" Margin="2" Padding="8,4" Click="PreviewLogoBtn_Click" />
+                                    <Button Content="حذف الشعار" Style="{StaticResource DangerButtonStyle}" Margin="2" Padding="8,4" Click="RemoveLogoBtn_Click" />
+                                </UniformGrid>
 
                                 <Border Height="115" CornerRadius="8" BorderBrush="{StaticResource BorderBrushMain}" BorderThickness="1"
                                         Margin="0,4,0,8" ClipToBounds="True">
@@ -293,6 +297,111 @@
                                 </Border>
 
                                 <Button x:Name="SavePermissionsBtn" Content="حفظ الصلاحيات" Style="{StaticResource PrimaryButtonStyle}" Height="42" Click="SavePermissionsBtn_Click" />
+                            </StackPanel>
+                        </Border>
+                    </Grid>
+                </ScrollViewer>
+            </TabItem>
+
+            <!-- Tab 5: Unified A4 Documents & Statements Settings (Does NOT affect Cashier Thermal Receipts) -->
+            <TabItem x:Name="DocumentsTab" Header="إعدادات السندات والكشوفات" FontWeight="Bold" FontSize="13.5" Padding="16,8">
+                <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="8">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="1.15*" />
+                            <ColumnDefinition Width="16" />
+                            <ColumnDefinition Width="1*" />
+                        </Grid.ColumnDefinitions>
+
+                        <!-- Column 0: Texts, Logo Management & Global Document Toggles -->
+                        <Border Grid.Column="0" Style="{StaticResource CardBorderStyle}" VerticalAlignment="Top">
+                            <StackPanel>
+                                <Border Background="{StaticResource PurpleHeaderGradient}" CornerRadius="8" Padding="12,8" Margin="0,0,0,12">
+                                    <TextBlock Text="تخصيص بيانات ومحتوى السندات والكشوفات (A4)" Foreground="White" FontWeight="Bold" FontSize="14.5" />
+                                </Border>
+
+                                <Border Background="#EEF4FC" BorderBrush="#9BB8DF" BorderThickness="1" CornerRadius="8" Padding="10" Margin="0,0,0,12">
+                                    <TextBlock Text="ملاحظة: هذه الإعدادات تخص السندات والكشوفات والتقارير (A4) فقط، ولا تغيّر تصميم أو حجم فواتير الكاشير الحرارية."
+                                               TextWrapping="Wrap" FontSize="11.5" FontWeight="SemiBold" Foreground="#0D2D62" />
+                                </Border>
+
+                                <!-- Document Logo Preview & Control -->
+                                <Border Background="#FAF7FE" BorderBrush="{StaticResource BorderBrushMain}" BorderThickness="1" CornerRadius="8" Padding="10" Margin="0,0,0,12">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="12" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <Border Grid.Column="0" Width="76" Height="76" CornerRadius="38" BorderBrush="#D9A434" BorderThickness="2.5" Background="White" ClipToBounds="True">
+                                            <Image x:Name="DocLogoPreviewImage" Stretch="UniformToFill" />
+                                        </Border>
+                                        <StackPanel Grid.Column="2" VerticalAlignment="Center">
+                                            <TextBlock Text="شعار السندات والكشوفات (المطعم):" FontWeight="Bold" Margin="0,0,0,6" />
+                                            <WrapPanel>
+                                                <Button Content="اختيار / استبدال" Style="{StaticResource PrimaryButtonStyle}" Padding="10,4" MinHeight="32" Margin="0,0,6,4" Click="BrowseLogoBtn_Click" />
+                                                <Button Content="معاينة" Style="{StaticResource SecondaryButtonStyle}" Padding="10,4" MinHeight="32" Margin="0,0,6,4" Click="PreviewLogoBtn_Click" />
+                                                <Button Content="حذف الشعار" Style="{StaticResource DangerButtonStyle}" Padding="10,4" MinHeight="32" Margin="0,0,0,4" Click="RemoveLogoBtn_Click" />
+                                            </WrapPanel>
+                                        </StackPanel>
+                                    </Grid>
+                                </Border>
+
+                                <TextBlock Text="عنوان الترويسة الافتراضي للمستند:" FontWeight="SemiBold" Margin="0,0,0,4" />
+                                <TextBox x:Name="DocTitleBox" Margin="0,0,0,10" TextChanged="SettingField_Changed" />
+
+                                <TextBlock Text="عبارة الختام الترحيبية (وسط أسفل المستند):" FontWeight="SemiBold" Margin="0,0,0,4" />
+                                <TextBox x:Name="DocClosingPhraseBox" Margin="0,0,0,10" TextChanged="SettingField_Changed" />
+
+                                <TextBlock Text="نص تذييل إضافي أسفل المستند (اختياري):" FontWeight="SemiBold" Margin="0,0,0,4" />
+                                <TextBox x:Name="DocFooterTextBox" Margin="0,0,0,12" TextChanged="SettingField_Changed" />
+
+                                <TextBlock Text="إظهار / إخفاء العناصر الأساسية في السندات والكشوفات:" FontWeight="Bold" Foreground="{StaticResource PurpleDarkBrush}" Margin="0,0,0,8" />
+                                <Border Background="#FAF7FE" BorderBrush="{StaticResource BorderBrushMain}" BorderThickness="1" CornerRadius="8" Padding="10" Margin="0,0,0,12">
+                                    <UniformGrid Columns="3">
+                                        <CheckBox x:Name="DocShowLogoCheck" Content="إظهار الشعار" Margin="4,5" Checked="SettingCheck_Changed" Unchecked="SettingCheck_Changed" />
+                                        <CheckBox x:Name="DocShowPhoneCheck" Content="إظهار الهاتف" Margin="4,5" Checked="SettingCheck_Changed" Unchecked="SettingCheck_Changed" />
+                                        <CheckBox x:Name="DocShowAddressCheck" Content="إظهار العنوان" Margin="4,5" Checked="SettingCheck_Changed" Unchecked="SettingCheck_Changed" />
+                                        <CheckBox x:Name="DocShowDocNumberCheck" Content="رقم المستند" Margin="4,5" Checked="SettingCheck_Changed" Unchecked="SettingCheck_Changed" />
+                                        <CheckBox x:Name="DocShowDateCheck" Content="التاريخ والوقت" Margin="4,5" Checked="SettingCheck_Changed" Unchecked="SettingCheck_Changed" />
+                                        <CheckBox x:Name="DocShowUsernameCheck" Content="اسم المحرر" Margin="4,5" Checked="SettingCheck_Changed" Unchecked="SettingCheck_Changed" />
+                                        <CheckBox x:Name="DocShowNotesCheck" Content="الملاحظات" Margin="4,5" Checked="SettingCheck_Changed" Unchecked="SettingCheck_Changed" />
+                                        <CheckBox x:Name="DocShowSignatureCheck" Content="التوقيعات" Margin="4,5" Checked="SettingCheck_Changed" Unchecked="SettingCheck_Changed" />
+                                        <CheckBox x:Name="DocShowQrCodeCheck" Content="رمز QR" Margin="4,5" Checked="SettingCheck_Changed" Unchecked="SettingCheck_Changed" />
+                                    </UniformGrid>
+                                </Border>
+
+                                <Button Content="حفظ جميع إعدادات المستندات" Style="{StaticResource PrimaryButtonStyle}" Height="42" Click="SaveSettingsBtn_Click" />
+                            </StackPanel>
+                        </Border>
+
+                        <!-- Column 2: Per-Document-Type Field Customization & Live Preview -->
+                        <Border Grid.Column="2" Style="{StaticResource CardBorderStyle}" VerticalAlignment="Top">
+                            <StackPanel>
+                                <Border Background="{StaticResource PurpleHeaderGradient}" CornerRadius="8" Padding="12,8" Margin="0,0,0,12">
+                                    <TextBlock Text="تخصيص الحقول حسب نوع السند / الكشف" Foreground="White" FontWeight="Bold" FontSize="14.5" />
+                                </Border>
+
+                                <TextBlock Text="اختر نوع السند أو الكشف لتخصيص الحقول الظاهرة فيه أو معاينته مباشرة:" TextWrapping="Wrap" Foreground="{StaticResource TextMutedBrush}" Margin="0,0,0,8" />
+
+                                <ComboBox x:Name="DocTypeConfigCombo" DisplayMemberPath="ArabicName" SelectedValuePath="Type" Margin="0,0,0,12" SelectionChanged="DocTypeConfigCombo_SelectionChanged" />
+
+                                <TextBlock Text="الحقول الظاهرة لهذا النوع:" FontWeight="Bold" Foreground="{StaticResource PurpleDarkBrush}" Margin="0,0,0,6" />
+                                <Border Background="#FAF7FE" BorderBrush="{StaticResource BorderBrushMain}" BorderThickness="1" CornerRadius="8" Padding="10" Margin="0,0,0,14" MinHeight="180">
+                                    <UniformGrid x:Name="DocTypeFieldsGrid" Columns="2" />
+                                </Border>
+
+                                <UniformGrid Columns="2" Margin="0,0,0,10">
+                                    <Button Content="تحديد كل الحقول" Style="{StaticResource SecondaryButtonStyle}" Margin="3" Click="DocSelectAllFieldsBtn_Click" />
+                                    <Button Content="حفظ إعدادات المستندات" Style="{StaticResource PrimaryButtonStyle}" Margin="3" Click="SaveSettingsBtn_Click" />
+                                </UniformGrid>
+
+                                <Button Style="{StaticResource SuccessButtonStyle}" Height="46" Click="PreviewDocTemplateBtn_Click">
+                                    <StackPanel Orientation="Horizontal">
+                                        <Path Data="{StaticResource IconPrint}" Fill="White" Width="16" Height="16" Stretch="Uniform" Margin="0,0,8,0" />
+                                        <TextBlock Text="معاينة وطباعة تجريبية للمستند المختار" FontWeight="Bold" />
+                                    </StackPanel>
+                                </Button>
                             </StackPanel>
                         </Border>
                     </Grid>

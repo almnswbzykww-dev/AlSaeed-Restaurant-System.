@@ -47,4 +47,28 @@ public class Expense
     public int? ShiftId { get; set; }
 
     public DateTime CreatedAt { get; set; } = DateTime.Now;
+
+    [MaxLength(40)]
+    public string VoucherKind { get; set; } = "سند صرف";
+
+    [MaxLength(100)]
+    public string PropertyType { get; set; } = string.Empty;
+
+    [MaxLength(40)]
+    public string DueDateText { get; set; } = string.Empty;
+
+    [Column(TypeName = "decimal(18,2)")]
+    public decimal? PreviousReading { get; set; }
+
+    [Column(TypeName = "decimal(18,2)")]
+    public decimal? CurrentReading { get; set; }
+
+    [Column(TypeName = "decimal(18,2)")]
+    public decimal? Consumption { get; set; }
+
+    [Column(TypeName = "decimal(18,2)")]
+    public decimal? TotalDue { get; set; }
+
+    [Column(TypeName = "decimal(18,2)")]
+    public decimal? RemainingAmount { get; set; }
 }

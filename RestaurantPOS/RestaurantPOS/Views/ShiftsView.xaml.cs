@@ -3,6 +3,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Documents;
 using System.Windows.Media;
+using System.Windows.Threading;
 using RestaurantPOS.Models;
 using RestaurantPOS.Printing;
 using RestaurantPOS.Services;
@@ -14,13 +15,43 @@ public partial class ShiftsView : UserControl, IRefreshableView
 {
     private static readonly CultureInfo Inv = CultureInfo.InvariantCulture;
     private readonly ShiftService _shiftService = new();
+    private readonly DispatcherTimer _clockTimer;
+    private CashierShift? _currentLiveShift;
 
     public ShiftsView()
     {
         InitializeComponent();
+        _clockTimer = new DispatcherTimer(DispatcherPriority.Normal) { Interval = TimeSpan.FromSeconds(1) };
+        _clockTimer.Tick += (_, _) => UpdateLiveClock();
+
         RefreshData();
-        AppSession.ShiftChanged += RefreshData;
-        Unloaded += (_, _) => AppSession.ShiftChanged -= RefreshData;
+        Loaded += (_, _) =>
+        {
+            AppSession.ShiftChanged -= RefreshData;
+            AppSession.ShiftChanged += RefreshData;
+            RefreshData();
+            _clockTimer.Start();
+        };
+        Unloaded += (_, _) =>
+        {
+            _clockTimer.Stop();
+            AppSession.ShiftChanged -= RefreshData;
+        };
+    }
+
+    private void UpdateLiveClock()
+    {
+        var now = DateTime.Now;
+        LiveShiftDateTimeText.Text = AppSession.FormatArabicDateTime12H(now);
+
+        if (_currentLiveShift != null && _currentLiveShift.Status == ShiftStatus.Open)
+        {
+            var elapsed = now - _currentLiveShift.OpenedAt;
+            if (elapsed < TimeSpan.Zero) elapsed = TimeSpan.Zero;
+            var totalHours = (int)elapsed.TotalHours;
+            var durationStr = string.Format(Inv, "{0:D2}:{1:D2}:{2:D2}", totalHours, elapsed.Minutes, elapsed.Seconds);
+            ShiftBadgeText.Text = $"وردية مفتوحة حاليًا • المدة: {durationStr}";
+        }
     }
 
     public void RefreshData()
@@ -31,12 +62,12 @@ public partial class ShiftsView : UserControl, IRefreshableView
         if (AppSession.ActiveShift != null)
         {
             var live = _shiftService.ComputeLiveShiftMetrics(AppSession.ActiveShift.ShiftId);
-            ShiftBadgeText.Text = "وردية مفتوحة حاليًا";
+            _currentLiveShift = live ?? AppSession.ActiveShift;
             ShiftActionBtn.Content = "إغلاق الوردية";
             if (live != null)
             {
                 CurCashierText.Text = live.CashierName;
-                CurStartText.Text = live.OpenedAt.ToString("dd/MM/yyyy HH:mm", Inv);
+                CurStartText.Text = AppSession.FormatArabicDateTime12H(live.OpenedAt);
                 CurInvoicesText.Text = live.TotalInvoices.ToString(Inv);
                 CurSalesText.Text = live.TotalSales.ToString("N2", Inv);
                 CurCashTransferText.Text = string.Format(Inv, "{0:N0} / {1:N0}", live.CashSales, live.TransferSales + live.BankSales);
@@ -45,15 +76,18 @@ public partial class ShiftsView : UserControl, IRefreshableView
         }
         else
         {
+            _currentLiveShift = null;
             ShiftBadgeText.Text = "لا توجد وردية مفتوحة";
             ShiftActionBtn.Content = "فتح وردية جديدة";
             CurCashierText.Text = AppSession.CurrentCashierName;
-            CurStartText.Text = "-";
+            CurStartText.Text = "لم تُفتح بعد";
             CurInvoicesText.Text = "0";
             CurSalesText.Text = "0.00";
             CurCashTransferText.Text = "0 / 0";
             CurExpectedText.Text = "0.00";
         }
+
+        UpdateLiveClock();
     }
 
     private void ShiftActionBtn_Click(object sender, RoutedEventArgs e)
@@ -81,53 +115,7 @@ public partial class ShiftsView : UserControl, IRefreshableView
         WindowGuard.ShowSingleModal(Window.GetWindow(this), () => new LargeDocumentPreviewWindow(
             $"تقرير وردية {capturedShift.CashierName}",
             $"تقرير وردية {capturedShift.CashierName}",
-            () =>
-            {
-                var doc = LargeVoucherPrintService.CreateA4BaseDocument();
-                var closedLabel = capturedShift.ClosedAt.HasValue
-                    ? capturedShift.ClosedAt.Value.ToString("dd/MM/yyyy HH:mm:ss", Inv)
-                    : "مفتوحة حاليًا";
-                var periodStr = $"الفترة الزمنية: من {capturedShift.OpenedAt.ToString("dd/MM/yyyy HH:mm", Inv)} إلى {closedLabel}";
-                LargeVoucherPrintService.AddRestaurantA4Header(doc, "تقرير وردية الكاشير", $"رقم الوردية: #{capturedShift.ShiftId.ToString(Inv)}", periodStr);
-
-                var table = new Table { CellSpacing = 0, BorderBrush = new SolidColorBrush(Color.FromRgb(199, 185, 220)), BorderThickness = new Thickness(1) };
-                table.Columns.Add(new TableColumn { Width = new GridLength(240) });
-                table.Columns.Add(new TableColumn { Width = new GridLength(480) });
-
-                void AddRow(string k, string v, bool bold = false)
-                {
-                    var r = new TableRow();
-                    r.Cells.Add(new TableCell(new Paragraph(new Run(k)) { FontWeight = FontWeights.Bold, Margin = new Thickness(8) })
-                    {
-                        Background = new SolidColorBrush(Color.FromRgb(243, 236, 249)),
-                        BorderBrush = new SolidColorBrush(Color.FromRgb(199, 185, 220)),
-                        BorderThickness = new Thickness(0, 0, 1, 0.8)
-                    });
-                    r.Cells.Add(new TableCell(new Paragraph(new Run(v)) { FontWeight = bold ? FontWeights.Black : FontWeights.SemiBold, Margin = new Thickness(8) })
-                    {
-                        BorderBrush = new SolidColorBrush(Color.FromRgb(199, 185, 220)),
-                        BorderThickness = new Thickness(0, 0, 0, 0.8)
-                    });
-                    var rg = new TableRowGroup();
-                    rg.Rows.Add(r);
-                    table.RowGroups.Add(rg);
-                }
-
-                AddRow("الكاشير:", capturedShift.CashierName, true);
-                AddRow("وقت البداية:", capturedShift.OpenedAt.ToString("dd/MM/yyyy HH:mm:ss", Inv));
-                AddRow("وقت الإغلاق:", closedLabel);
-                AddRow("الرصيد الافتتاحي:", MediaHelper.FormatAmount(capturedShift.OpeningBalance));
-                AddRow("عدد الفواتير:", capturedShift.TotalInvoices.ToString(Inv));
-                AddRow("إجمالي المبيعات:", MediaHelper.FormatAmount(capturedShift.TotalSales), true);
-                AddRow("النقدي / التحويل / الشبكة:", $"{capturedShift.CashSales.ToString("0.##", Inv)} / {capturedShift.TransferSales.ToString("0.##", Inv)} / {capturedShift.BankSales.ToString("0.##", Inv)}");
-                AddRow("المصروفات:", MediaHelper.FormatAmount(capturedShift.TotalExpenses));
-                AddRow("الرصيد المتوقع:", MediaHelper.FormatAmount(capturedShift.ExpectedBalance), true);
-                AddRow("الرصيد الفعلي / الفرق:", $"{MediaHelper.FormatAmount(capturedShift.ActualBalance)}   |   الفرق: {MediaHelper.FormatAmount(capturedShift.Difference)}", true);
-
-                doc.Blocks.Add(table);
-                LargeVoucherPrintService.AddRestaurantA4Signatures(doc, "توقيع الكاشير", "توقيع الإدارة / المراجع");
-                LargeVoucherPrintService.AddRestaurantA4Footer(doc);
-                return doc;
-            }));
+            () => DocumentTemplateService.BuildA4Document(
+                DocumentTemplateService.CreateShiftReportRequest(capturedShift))));
     }
 }

@@ -15,6 +15,12 @@
             <controls:PageHeaderBanner.RightContent>
                 <StackPanel Orientation="Horizontal">
                     <Button Style="{StaticResource SecondaryButtonStyle}" Padding="12,6" Margin="0,0,8,0" Click="RefreshBtn_Click" Content="تحديث السجل" />
+                    <Button Style="{StaticResource SuccessButtonStyle}" Padding="14,6" Margin="0,0,8,0" Click="PrintCompanyStatementBtn_Click">
+                        <StackPanel Orientation="Horizontal">
+                            <Path Data="{StaticResource IconReports}" Fill="White" Width="14" Height="14" Stretch="Uniform" Margin="0,0,6,0" />
+                            <TextBlock Text="كشف حساب شركة A4" />
+                        </StackPanel>
+                    </Button>
                     <Button Style="{StaticResource PrimaryButtonStyle}" Padding="14,6" Click="PrintPurchaseBtn_Click">
                         <StackPanel Orientation="Horizontal">
                             <Path Data="{StaticResource IconPrint}" Fill="White" Width="14" Height="14" Stretch="Uniform" Margin="0,0,6,0" />
@@ -43,11 +49,11 @@
                     <TextBlock Grid.Row="0" Text="سجل فواتير المشتريات المحفوظة" FontWeight="Bold" FontSize="15" Foreground="{StaticResource PurplePrimaryBrush}" />
                     <DataGrid x:Name="PurchasesGrid" Grid.Row="2" IsReadOnly="True">
                         <DataGrid.Columns>
-                            <DataGridTextColumn Header="رقم الفاتورة" Binding="{Binding InvoiceNumber}" Width="120" />
-                            <DataGridTextColumn Header="التاريخ" Binding="{Binding PurchaseDate, StringFormat=dd/MM/yyyy, ConverterCulture=en-US}" Width="100" />
-                            <DataGridTextColumn Header="اسم الشركة / المورد" Binding="{Binding SupplierName}" Width="*" />
-                            <DataGridTextColumn Header="الإجمالي" Binding="{Binding TotalAmount, StringFormat=0.##, ConverterCulture=en-US}" Width="95" />
-                            <DataGridTextColumn Header="المدفوع" Binding="{Binding PaidAmount, StringFormat=0.##, ConverterCulture=en-US}" Width="95" />
+                            <DataGridTextColumn Header="رقم الفاتورة" Binding="{Binding InvoiceNumber, Mode=OneWay}" Width="120" />
+                            <DataGridTextColumn Header="التاريخ" Binding="{Binding PurchaseDate, Mode=OneWay, StringFormat=dd/MM/yyyy, ConverterCulture=en-US}" Width="100" />
+                            <DataGridTextColumn Header="اسم الشركة / المورد" Binding="{Binding SupplierName, Mode=OneWay}" Width="*" />
+                            <DataGridTextColumn Header="الإجمالي" Binding="{Binding TotalAmount, Mode=OneWay, StringFormat=0.##, ConverterCulture=en-US}" Width="95" />
+                            <DataGridTextColumn Header="المدفوع" Binding="{Binding PaidAmount, Mode=OneWay, StringFormat=0.##, ConverterCulture=en-US}" Width="95" />
                             <DataGridTextColumn Header="المتبقي" Binding="{Binding RemainingAmount, Mode=OneWay, StringFormat=0.##, ConverterCulture=en-US}" Width="95" />
                         </DataGrid.Columns>
                     </DataGrid>
@@ -128,9 +134,9 @@
 
                     <DataGrid x:Name="DraftLinesGrid" Grid.Row="1" IsReadOnly="True" Margin="0,0,0,8">
                         <DataGrid.Columns>
-                            <DataGridTextColumn Header="الصنف" Binding="{Binding ProductName}" Width="*" />
-                            <DataGridTextColumn Header="الكمية" Binding="{Binding Quantity, StringFormat=0.##, ConverterCulture=en-US}" Width="70" />
-                            <DataGridTextColumn Header="السعر" Binding="{Binding UnitCost, StringFormat=0.##, ConverterCulture=en-US}" Width="80" />
+                            <DataGridTextColumn Header="الصنف" Binding="{Binding ProductName, Mode=OneWay}" Width="*" />
+                            <DataGridTextColumn Header="الكمية" Binding="{Binding Quantity, Mode=OneWay, StringFormat=0.##, ConverterCulture=en-US}" Width="70" />
+                            <DataGridTextColumn Header="السعر" Binding="{Binding UnitCost, Mode=OneWay, StringFormat=0.##, ConverterCulture=en-US}" Width="80" />
                             <DataGridTextColumn Header="الإجمالي" Binding="{Binding LineTotal, Mode=OneWay, StringFormat=0.##, ConverterCulture=en-US}" Width="90" />
                         </DataGrid.Columns>
                     </DataGrid>

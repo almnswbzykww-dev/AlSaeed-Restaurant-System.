@@ -56,4 +56,12 @@ public class CashierShift
 
     [NotMapped]
     public string StatusArabic => Status == ShiftStatus.Open ? "مفتوحة" : "مغلقة";
+
+    [NotMapped]
+    public string OpenedAtDisplay => RestaurantPOS.Services.AppSession.FormatArabicDateTime12H(OpenedAt);
+
+    [NotMapped]
+    public string ClosedAtDisplay => ClosedAt.HasValue
+        ? RestaurantPOS.Services.AppSession.FormatArabicDateTime12H(ClosedAt.Value)
+        : "مفتوحة حاليًا";
 }

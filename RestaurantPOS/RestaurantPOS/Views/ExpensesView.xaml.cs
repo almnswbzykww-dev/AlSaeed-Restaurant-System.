@@ -30,6 +30,7 @@ public partial class ExpensesView : UserControl, IRefreshableView
 
     private readonly string[] _categories = ["إيجار", "ماء", "كهرباء", "رواتب", "مشتريات", "نقل", "صيانة", "أخرى"];
     private readonly string[] _paymentMethods = ["نقدي", "تحويل", "بنك / شبكة", "أخرى"];
+    private readonly string[] _voucherKinds = ["سند صرف", "سند قبض"];
     private readonly string[] _empTxTypes = ["صرف راتب", "سلفة على الراتب", "خصم على الموظف", "صرف مكافأة", "مصروف موظف"];
 
     public ExpensesView()
@@ -38,6 +39,9 @@ public partial class ExpensesView : UserControl, IRefreshableView
 
         EmpTxTypeCombo.ItemsSource = _empTxTypes;
         EmpTxTypeCombo.SelectedIndex = 0;
+
+        VoucherKindCombo.ItemsSource = _voucherKinds;
+        VoucherKindCombo.SelectedIndex = 0;
 
         PaymentMethodCombo.ItemsSource = _paymentMethods;
         PaymentMethodCombo.SelectedIndex = 0;
@@ -98,7 +102,6 @@ public partial class ExpensesView : UserControl, IRefreshableView
     private void SetCategoryMode(string category)
     {
         _selectedCategory = category;
-        ModeHeaderText.Text = $"تسجيل مصروف: {category}";
 
         var primaryStyle = (Style)FindResource("PrimaryButtonStyle");
         var secondaryStyle = (Style)FindResource("SecondaryButtonStyle");
@@ -113,23 +116,38 @@ public partial class ExpensesView : UserControl, IRefreshableView
         CatBtn_Other.Style = category == "أخرى" ? primaryStyle : secondaryStyle;
 
         bool isSalary = category == "رواتب";
-        bool isUtilityOrRent = category is "إيجار" or "ماء" or "كهرباء";
+        bool isRent = category == "إيجار";
+        bool isUtility = category is "ماء" or "كهرباء";
+        bool isUtilityOrRent = isRent || isUtility;
 
         EmpFieldsPanel.Visibility = isSalary ? Visibility.Visible : Visibility.Collapsed;
         GeneralFieldsPanel.Visibility = isSalary ? Visibility.Collapsed : Visibility.Visible;
+
+        RentExtraPanel.Visibility = isRent ? Visibility.Visible : Visibility.Collapsed;
+        UtilityExtraPanel.Visibility = isUtility ? Visibility.Visible : Visibility.Collapsed;
 
         BillingMonthPanel.Visibility = (isSalary || isUtilityOrRent) ? Visibility.Visible : Visibility.Collapsed;
         ReferencePanel.Visibility = isUtilityOrRent ? Visibility.Visible : Visibility.Collapsed;
         SubTypePanel.Visibility = (!isSalary && !isUtilityOrRent) ? Visibility.Visible : Visibility.Collapsed;
 
+        UpdateModeHeaderTitle();
+
         if (!isSalary)
         {
-            if (category == "إيجار")
+            var voucherKind = (VoucherKindCombo.SelectedItem as string) ?? "سند صرف";
+            bool isReceipt = voucherKind == "سند قبض";
+
+            if (isReceipt)
+            {
+                RecipientLabelText.Text = "اسم المستلم منه / الطرف:";
+                ReferenceLabelText.Text = "رقم السند / المرجع:";
+            }
+            else if (isRent)
             {
                 RecipientLabelText.Text = "اسم المؤجر / العقار:";
                 ReferenceLabelText.Text = "رقم العقد / المرجع:";
             }
-            else if (category is "كهرباء" or "ماء")
+            else if (isUtility)
             {
                 RecipientLabelText.Text = "الجهة / الموفر:";
                 ReferenceLabelText.Text = "رقم العداد / الاشتراك:";
@@ -139,6 +157,7 @@ public partial class ExpensesView : UserControl, IRefreshableView
                 RecipientLabelText.Text = "اسم المستلم / المورد / الجهة:";
             }
             PaymentMethodCombo.IsEnabled = true;
+            RecalculateRentAndUtilityPreview();
         }
         else
         {
@@ -146,6 +165,74 @@ public partial class ExpensesView : UserControl, IRefreshableView
             PaymentMethodCombo.IsEnabled = txType != "خصم على الموظف";
             RecalculateEmployeeLiveSummary();
         }
+    }
+
+    private void UpdateModeHeaderTitle()
+    {
+        if (_selectedCategory == "رواتب")
+        {
+            ModeHeaderText.Text = "تسجيل حركة موظف / راتب";
+            return;
+        }
+
+        var voucherKind = (VoucherKindCombo.SelectedItem as string) ?? "سند صرف";
+        ModeHeaderText.Text = voucherKind == "سند قبض"
+            ? $"تسجيل سند قبض: {_selectedCategory}"
+            : $"تسجيل مصروف: {_selectedCategory}";
+    }
+
+    private void VoucherKindCombo_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (_isInitializing) return;
+        SetCategoryMode(_selectedCategory);
+    }
+
+    private void RentUtilityNumeric_TextChanged(object sender, TextChangedEventArgs e)
+    {
+        if (_isInitializing) return;
+        RecalculateRentAndUtilityPreview();
+    }
+
+    private void RecalculateRentAndUtilityPreview()
+    {
+        if (_isInitializing) return;
+        TryParseOptionalDecimal(AmountBox.Text, out var paid);
+        decimal paidVal = paid ?? 0m;
+
+        if (_selectedCategory == "إيجار")
+        {
+            TryParseOptionalDecimal(RentTotalDueBox.Text, out var totalDue);
+            decimal rem = (totalDue.HasValue && totalDue.Value > 0m) ? Math.Max(0m, totalDue.Value - paidVal) : 0m;
+            RentRemainingText.Text = MediaHelper.FormatAmount(rem);
+        }
+        else if (_selectedCategory is "كهرباء" or "ماء")
+        {
+            TryParseOptionalDecimal(PrevReadingBox.Text, out var prev);
+            TryParseOptionalDecimal(CurrReadingBox.Text, out var curr);
+            decimal cons = (prev.HasValue && curr.HasValue && curr.Value >= prev.Value) ? curr.Value - prev.Value : 0m;
+            ConsumptionText.Text = cons.ToString("0.##", CultureInfo.InvariantCulture);
+
+            TryParseOptionalDecimal(UtilityTotalDueBox.Text, out var totalDue);
+            decimal rem = (totalDue.HasValue && totalDue.Value > 0m) ? Math.Max(0m, totalDue.Value - paidVal) : 0m;
+            UtilityRemainingText.Text = MediaHelper.FormatAmount(rem);
+        }
+    }
+
+    private static bool TryParseOptionalDecimal(string? raw, out decimal? value)
+    {
+        var clean = MediaHelper.NormalizeDigits(raw).Replace("٫", ".").Replace(",", ".").Trim();
+        if (string.IsNullOrWhiteSpace(clean))
+        {
+            value = null;
+            return false;
+        }
+        if (decimal.TryParse(clean, NumberStyles.Any, CultureInfo.InvariantCulture, out var parsed) && parsed >= 0m)
+        {
+            value = parsed;
+            return true;
+        }
+        value = null;
+        return false;
     }
 
     private void LoadUnifiedLedger()
@@ -206,8 +293,11 @@ public partial class ExpensesView : UserControl, IRefreshableView
 
     private void EmpNumericField_TextChanged(object sender, TextChangedEventArgs e)
     {
+        if (_isInitializing) return;
         if (!_updatingEmployeeFields && _selectedCategory == "رواتب")
             RecalculateEmployeeLiveSummary();
+        else if (_selectedCategory is "إيجار" or "كهرباء" or "ماء")
+            RecalculateRentAndUtilityPreview();
     }
 
     private void RecalculateEmployeeLiveSummary()
@@ -342,6 +432,41 @@ public partial class ExpensesView : UserControl, IRefreshableView
             var recipient = RecipientBox.Text?.Trim() ?? string.Empty;
             var reference = MediaHelper.NormalizeDigits(ReferenceBox.Text).Trim();
             var subType = string.IsNullOrWhiteSpace(SubTypeBox.Text) ? _selectedCategory : SubTypeBox.Text.Trim();
+            var voucherKind = (VoucherKindCombo.SelectedItem as string) ?? "سند صرف";
+
+            string propertyType = _selectedCategory == "إيجار" ? (PropertyTypeBox.Text?.Trim() ?? string.Empty) : string.Empty;
+            string dueDateText = _selectedCategory == "إيجار" ? MediaHelper.NormalizeDigits(DueDateBox.Text).Trim() : string.Empty;
+
+            decimal? prevReading = null;
+            decimal? currReading = null;
+            decimal? consumption = null;
+            decimal? totalDue = null;
+            decimal? remainingAmount = null;
+
+            if (_selectedCategory == "إيجار")
+            {
+                TryParseOptionalDecimal(RentTotalDueBox.Text, out totalDue);
+                if (totalDue.HasValue && totalDue.Value > 0m)
+                    remainingAmount = Math.Max(0m, totalDue.Value - amount);
+            }
+            else if (_selectedCategory is "كهرباء" or "ماء")
+            {
+                TryParseOptionalDecimal(PrevReadingBox.Text, out prevReading);
+                TryParseOptionalDecimal(CurrReadingBox.Text, out currReading);
+                if (prevReading.HasValue && currReading.HasValue)
+                {
+                    if (currReading.Value < prevReading.Value)
+                    {
+                        ToastService.ShowWarning("القراءة الحالية للعداد يجب أن تكون أكبر من أو تساوي القراءة السابقة.");
+                        CurrReadingBox.Focus();
+                        return;
+                    }
+                    consumption = currReading.Value - prevReading.Value;
+                }
+                TryParseOptionalDecimal(UtilityTotalDueBox.Text, out totalDue);
+                if (totalDue.HasValue && totalDue.Value > 0m)
+                    remainingAmount = Math.Max(0m, totalDue.Value - amount);
+            }
 
             if (_editingRow != null && _editingRow.ExpenseId.HasValue)
             {
@@ -355,7 +480,15 @@ public partial class ExpensesView : UserControl, IRefreshableView
                     payMethod,
                     billingMonth,
                     reference,
-                    subType);
+                    subType,
+                    voucherKind,
+                    propertyType,
+                    dueDateText,
+                    prevReading,
+                    currReading,
+                    consumption,
+                    totalDue,
+                    remainingAmount);
 
                 if (!upRes.Success || upRes.UpdatedExpense == null)
                 {
@@ -380,7 +513,15 @@ public partial class ExpensesView : UserControl, IRefreshableView
                     payMethod,
                     billingMonth,
                     reference,
-                    subType);
+                    subType,
+                    voucherKind,
+                    propertyType,
+                    dueDateText,
+                    prevReading,
+                    currReading,
+                    consumption,
+                    totalDue,
+                    remainingAmount);
 
                 if (!addRes.Success || addRes.SavedExpense == null)
                 {
@@ -399,11 +540,22 @@ public partial class ExpensesView : UserControl, IRefreshableView
 
     private void ResetEntryInputs(bool keepCategory)
     {
+        _isInitializing = true;
         AmountBox.Clear();
         NotesBox.Clear();
         RecipientBox.Clear();
         ReferenceBox.Clear();
         SubTypeBox.Clear();
+        PropertyTypeBox.Clear();
+        DueDateBox.Clear();
+        RentTotalDueBox.Clear();
+        RentRemainingText.Text = "0";
+        PrevReadingBox.Clear();
+        CurrReadingBox.Clear();
+        ConsumptionText.Text = "0";
+        UtilityTotalDueBox.Clear();
+        UtilityRemainingText.Text = "0";
+        VoucherKindCombo.SelectedIndex = 0;
         EntryDatePicker.SelectedDate = DateTime.Today;
         EntryTimeBox.Text = DateTime.Now.ToString("HH:mm:ss", CultureInfo.InvariantCulture);
         BillingMonthBox.Text = DateTime.Today.ToString("yyyy-MM", CultureInfo.InvariantCulture);
@@ -413,6 +565,8 @@ public partial class ExpensesView : UserControl, IRefreshableView
             EmpNameCombo.Text = string.Empty;
             EmpAgreedSalaryBox.Clear();
         }
+        _isInitializing = false;
+        UpdateModeHeaderTitle();
         RecalculateEmployeeLiveSummary();
     }
 
@@ -467,16 +621,26 @@ public partial class ExpensesView : UserControl, IRefreshableView
         {
             var ex = row.RawExpense;
             var targetCat = _categories.Contains(ex.Category) ? ex.Category : "أخرى";
-            SetCategoryMode(targetCat);
+            _isInitializing = true;
+            VoucherKindCombo.SelectedItem = _voucherKinds.Contains(ex.VoucherKind) ? ex.VoucherKind : "سند صرف";
             RecipientBox.Text = ex.RecipientName ?? string.Empty;
             ReferenceBox.Text = ex.ReferenceNo ?? string.Empty;
             SubTypeBox.Text = ex.SubType ?? string.Empty;
+            PropertyTypeBox.Text = ex.PropertyType ?? string.Empty;
+            DueDateBox.Text = ex.DueDateText ?? string.Empty;
+            RentTotalDueBox.Text = ex.TotalDue.HasValue ? ex.TotalDue.Value.ToString("0.##", CultureInfo.InvariantCulture) : string.Empty;
+            PrevReadingBox.Text = ex.PreviousReading.HasValue ? ex.PreviousReading.Value.ToString("0.##", CultureInfo.InvariantCulture) : string.Empty;
+            CurrReadingBox.Text = ex.CurrentReading.HasValue ? ex.CurrentReading.Value.ToString("0.##", CultureInfo.InvariantCulture) : string.Empty;
+            UtilityTotalDueBox.Text = ex.TotalDue.HasValue ? ex.TotalDue.Value.ToString("0.##", CultureInfo.InvariantCulture) : string.Empty;
             AmountBox.Text = ex.Amount.ToString("0.##", CultureInfo.InvariantCulture);
             BillingMonthBox.Text = string.IsNullOrWhiteSpace(ex.BillingMonth) ? ex.ExpenseDate.ToString("yyyy-MM", CultureInfo.InvariantCulture) : ex.BillingMonth;
             EntryDatePicker.SelectedDate = ex.ExpenseDate.Date;
             EntryTimeBox.Text = ex.ExpenseDate.ToString("HH:mm:ss", CultureInfo.InvariantCulture);
             NotesBox.Text = ex.Description ?? string.Empty;
             PaymentMethodCombo.SelectedItem = _paymentMethods.Contains(ex.PaymentMethod) ? ex.PaymentMethod : "نقدي";
+            _isInitializing = false;
+            SetCategoryMode(targetCat);
+            RecalculateRentAndUtilityPreview();
         }
     }
 
@@ -485,15 +649,24 @@ public partial class ExpensesView : UserControl, IRefreshableView
         if (sender is FrameworkElement fe && fe.Tag is UnifiedExpenseRow row)
         {
             _detailRow = row;
-            DetailTxNoText.Text = $"تفاصيل السند: {row.TxNo}";
+            DetailTxNoText.Text = $"تفاصيل السند: {row.TxNo} ({row.VoucherKind})";
             DetailCategoryText.Text = string.IsNullOrWhiteSpace(row.SubType) || row.SubType == row.Category ? row.Category : $"{row.Category} — {row.SubType}";
             DetailRecipientText.Text = row.RecipientOrEmployee;
             DetailAmountText.Text = MediaHelper.FormatAmount(row.Amount);
-            DetailDateText.Text = row.TransactionDate.ToString("dd/MM/yyyy HH:mm:ss", CultureInfo.InvariantCulture);
+            DetailDateText.Text = AppSession.FormatArabicDateTime12H(row.TransactionDate);
             DetailPaymentText.Text = row.PaymentMethod;
-            DetailMonthRefText.Text = string.IsNullOrWhiteSpace(row.ReferenceNo)
-                ? (string.IsNullOrWhiteSpace(row.BillingMonth) ? "-" : row.BillingMonth)
-                : $"{row.BillingMonth} | مرجع: {row.ReferenceNo}";
+
+            var extraParts = new List<string>();
+            if (!string.IsNullOrWhiteSpace(row.BillingMonth)) extraParts.Add($"الشهر: {row.BillingMonth}");
+            if (!string.IsNullOrWhiteSpace(row.ReferenceNo)) extraParts.Add($"مرجع/عداد: {row.ReferenceNo}");
+            if (!string.IsNullOrWhiteSpace(row.PropertyType)) extraParts.Add($"العقار: {row.PropertyType}");
+            if (!string.IsNullOrWhiteSpace(row.DueDateText)) extraParts.Add($"الاستحقاق: {row.DueDateText}");
+            if (row.PreviousReading.HasValue && row.CurrentReading.HasValue)
+                extraParts.Add($"القراءة: {row.PreviousReading.Value:0.##} ← {row.CurrentReading.Value:0.##} (الاستهلاك: {row.Consumption ?? 0m:0.##})");
+            if (row.TotalDue.HasValue && row.TotalDue.Value > 0m)
+                extraParts.Add($"الكلي: {MediaHelper.FormatAmount(row.TotalDue.Value)} | المتبقي: {MediaHelper.FormatAmount(row.RemainingAmount ?? 0m)}");
+
+            DetailMonthRefText.Text = extraParts.Count > 0 ? string.Join(" | ", extraParts) : "-";
             DetailUserStatusText.Text = $"{row.UserName} — ({row.Status})";
             DetailDescriptionText.Text = row.Description;
             DetailsOverlay.Visibility = Visibility.Visible;
@@ -573,15 +746,16 @@ public partial class ExpensesView : UserControl, IRefreshableView
         WindowGuard.ShowSingleModal(Window.GetWindow(this), () => new LargeDocumentPreviewWindow(
             $"سند {tx.TransactionType} — {tx.EmployeeName}",
             $"سند موظف {tx.EmployeeName}",
-            () => LargeVoucherPrintService.BuildEmployeeVoucherA4Document(tx)));
+            () => DocumentTemplateService.BuildA4Document(DocumentTemplateService.CreateEmployeeVoucherRequest(tx))));
     }
 
     private void PrintExpenseVoucher(Expense ex)
     {
+        var voucherLabel = string.IsNullOrWhiteSpace(ex.VoucherKind) ? "سند صرف" : ex.VoucherKind;
         WindowGuard.ShowSingleModal(Window.GetWindow(this), () => new LargeDocumentPreviewWindow(
-            $"سند صرف — {ex.Category}",
-            $"سند صرف {ex.Category}",
-            () => LargeVoucherPrintService.BuildExpenseVoucherA4Document(ex)));
+            $"{voucherLabel} — {ex.Category}",
+            $"{voucherLabel} {ex.Category}",
+            () => DocumentTemplateService.BuildA4Document(DocumentTemplateService.CreateExpenseOrUtilityVoucherRequest(ex))));
     }
 
     private void OpenCategoryHistoryBtn_Click(object sender, RoutedEventArgs e)
@@ -683,7 +857,7 @@ public partial class ExpensesView : UserControl, IRefreshableView
         WindowGuard.ShowSingleModal(Window.GetWindow(this), () => new LargeDocumentPreviewWindow(
             $"كشف حساب الموظف — {name}",
             $"كشف حساب {name}",
-            () => LargeVoucherPrintService.BuildEmployeeStatementA4Document(name, list, from, to)));
+            () => DocumentTemplateService.BuildA4Document(DocumentTemplateService.CreateEmployeeStatementRequest(name, list, from, to))));
     }
 
     // Comprehensive Expenses Report Modal & Direct A4 Preview

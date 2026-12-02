@@ -61,14 +61,14 @@
             <Border Grid.Column="0" Style="{StaticResource CardBorderStyle}">
                 <DataGrid x:Name="InvoicesGrid" IsReadOnly="True" SelectionChanged="InvoicesGrid_SelectionChanged">
                     <DataGrid.Columns>
-                        <DataGridTextColumn Header="رقم الفاتورة" Binding="{Binding InvoiceNumber}" Width="140" />
-                        <DataGridTextColumn Header="التاريخ" Binding="{Binding InvoiceDate, StringFormat=dd/MM/yyyy, ConverterCulture=en-US}" Width="100" />
-                        <DataGridTextColumn Header="الوقت" Binding="{Binding InvoiceDate, StringFormat=HH:mm:ss, ConverterCulture=en-US}" Width="80" />
-                        <DataGridTextColumn Header="الزبون" Binding="{Binding CustomerName}" Width="*" />
-                        <DataGridTextColumn Header="نوع الطلب" Binding="{Binding OrderType}" Width="78" />
-                        <DataGridTextColumn Header="الكاشير" Binding="{Binding CashierName}" Width="110" />
-                        <DataGridTextColumn Header="المبلغ" Binding="{Binding NetTotal, StringFormat=0.##, ConverterCulture=en-US}" Width="90" />
-                        <DataGridTextColumn Header="الدفع" Binding="{Binding PaymentMethod}" Width="85" />
+                        <DataGridTextColumn Header="رقم الفاتورة" Binding="{Binding InvoiceNumber, Mode=OneWay}" Width="140" />
+                        <DataGridTextColumn Header="التاريخ" Binding="{Binding InvoiceDate, Mode=OneWay, StringFormat=dd/MM/yyyy, ConverterCulture=en-US}" Width="100" />
+                        <DataGridTextColumn Header="الوقت" Binding="{Binding InvoiceDate, Mode=OneWay, StringFormat=HH:mm:ss, ConverterCulture=en-US}" Width="80" />
+                        <DataGridTextColumn Header="الزبون" Binding="{Binding CustomerName, Mode=OneWay}" Width="*" />
+                        <DataGridTextColumn Header="نوع الطلب" Binding="{Binding OrderType, Mode=OneWay}" Width="78" />
+                        <DataGridTextColumn Header="الكاشير" Binding="{Binding CashierName, Mode=OneWay}" Width="110" />
+                        <DataGridTextColumn Header="المبلغ" Binding="{Binding NetTotal, Mode=OneWay, StringFormat=0.##, ConverterCulture=en-US}" Width="90" />
+                        <DataGridTextColumn Header="الدفع" Binding="{Binding PaymentMethod, Mode=OneWay}" Width="85" />
                     </DataGrid.Columns>
                 </DataGrid>
             </Border>
@@ -87,9 +87,9 @@
                     </Border>
                     <DataGrid x:Name="DetailsGrid" Grid.Row="2" IsReadOnly="True">
                         <DataGrid.Columns>
-                            <DataGridTextColumn Header="الوجبة" Binding="{Binding ProductName}" Width="*" />
-                            <DataGridTextColumn Header="الكمية" Binding="{Binding Quantity, StringFormat=0.##, ConverterCulture=en-US}" Width="65" />
-                            <DataGridTextColumn Header="السعر" Binding="{Binding UnitPrice, StringFormat=N0, ConverterCulture=en-US}" Width="70" />
+                            <DataGridTextColumn Header="الوجبة" Binding="{Binding ProductName, Mode=OneWay}" Width="*" />
+                            <DataGridTextColumn Header="الكمية" Binding="{Binding Quantity, Mode=OneWay, StringFormat=0.##, ConverterCulture=en-US}" Width="65" />
+                            <DataGridTextColumn Header="السعر" Binding="{Binding UnitPrice, Mode=OneWay, StringFormat=N0, ConverterCulture=en-US}" Width="70" />
                             <DataGridTextColumn Header="الإجمالي" Binding="{Binding LineTotal, Mode=OneWay, StringFormat=N0, ConverterCulture=en-US}" Width="80" />
                         </DataGrid.Columns>
                     </DataGrid>

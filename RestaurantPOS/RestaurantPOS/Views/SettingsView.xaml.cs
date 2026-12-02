@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Windows;
 using System.Windows.Controls;
 using Microsoft.Win32;
@@ -17,12 +18,23 @@ public partial class SettingsView : UserControl, IRefreshableView
     private readonly ThermalReceiptService _receiptService = new();
     private string? _logoBase64;
     private string? _heroImageBase64;
+    private string? _docFieldPreferences;
     private bool _isLoading = true;
+
+    private sealed class DocTypeComboItem
+    {
+        public DocumentType Type { get; set; }
+        public string ArabicName { get; set; } = string.Empty;
+    }
 
     public SettingsView()
     {
         _isLoading = true;
         InitializeComponent();
+        DocTypeConfigCombo.ItemsSource = DocumentFieldCatalog.AllDocumentTypes
+            .Select(x => new DocTypeComboItem { Type = x.Type, ArabicName = x.ArabicName })
+            .ToList();
+        DocTypeConfigCombo.SelectedIndex = 0;
         RefreshData();
         _isLoading = false;
     }
@@ -39,6 +51,7 @@ public partial class SettingsView : UserControl, IRefreshableView
         SaveSettingsHeaderBtn.Visibility = isAdmin ? Visibility.Visible : Visibility.Collapsed;
         RestaurantInfoTab.Visibility = isAdmin ? Visibility.Visible : Visibility.Collapsed;
         InvoicesPrintTab.Visibility = isAdmin ? Visibility.Visible : Visibility.Collapsed;
+        DocumentsTab.Visibility = isAdmin ? Visibility.Visible : Visibility.Collapsed;
         BackupTab.Visibility = isAdmin ? Visibility.Visible : Visibility.Collapsed;
         ChangePasswordTab.Visibility = Visibility.Visible;
         ChangePasswordTab.Header = isAdmin ? "مدير النظام وصلاحيات الكاشير" : "تغيير كلمة المرور";
@@ -69,23 +82,43 @@ public partial class SettingsView : UserControl, IRefreshableView
             PhoneBox.Text = s.Phone;
             FooterBox.Text = s.ReceiptFooter;
             CurrencyBox.Text = s.CurrencySymbol;
-            LogoPathBox.Text = s.LogoPath ?? string.Empty;
+            LogoPathBox.Text = string.Equals(s.LogoPath, MediaHelper.RemovedImageSentinel, StringComparison.Ordinal)
+                ? string.Empty
+                : (s.LogoPath ?? string.Empty);
             HeroPathBox.Text = s.HeroImagePath ?? string.Empty;
             _logoBase64 = s.LogoBase64;
             _heroImageBase64 = s.HeroImageBase64;
 
-            LogoPreviewImage.Source = MediaHelper.LoadSafeImage(s.LogoPath, MediaHelper.DefaultLogoPath, s.LogoBase64);
+            var logoImg = MediaHelper.LoadSafeImage(s.LogoPath, MediaHelper.DefaultLogoPath, s.LogoBase64);
+            LogoPreviewImage.Source = logoImg;
+            DocLogoPreviewImage.Source = logoImg;
             HeroPreviewImage.Source = MediaHelper.LoadSafeImage(s.HeroImagePath, MediaHelper.DefaultHeroPath, s.HeroImageBase64);
 
             TaxEnabledCheck.IsChecked = s.TaxEnabled;
-            TaxRateBox.Text = s.DefaultTaxRate.ToString("0.##");
+            TaxRateBox.Text = s.DefaultTaxRate.ToString("0.##", CultureInfo.InvariantCulture);
             DeliveryEnabledCheck.IsChecked = s.DeliveryFeeEnabled;
-            DeliveryFeeBox.Text = s.DefaultDeliveryFee.ToString("0.##");
+            DeliveryFeeBox.Text = s.DefaultDeliveryFee.ToString("0.##", CultureInfo.InvariantCulture);
 
             RefreshPrintersList(s.PrinterName);
 
             PaperWidthCombo.SelectedIndex = s.PaperWidth == "58mm" ? 1 : 0;
             AutoPrintCheck.IsChecked = s.AutoPrintOnSave;
+
+            // Unified A4 Documents & Statements Settings
+            DocTitleBox.Text = string.IsNullOrWhiteSpace(s.DocumentTitle) ? "كشف حساب" : s.DocumentTitle;
+            DocClosingPhraseBox.Text = string.IsNullOrWhiteSpace(s.DocumentClosingPhrase) ? "شكراً لاختياركم — مع أطيب التحيات" : s.DocumentClosingPhrase;
+            DocFooterTextBox.Text = s.DocumentFooterText ?? string.Empty;
+            DocShowLogoCheck.IsChecked = s.DocShowLogo;
+            DocShowPhoneCheck.IsChecked = s.DocShowPhone;
+            DocShowAddressCheck.IsChecked = s.DocShowAddress;
+            DocShowNotesCheck.IsChecked = s.DocShowNotes;
+            DocShowSignatureCheck.IsChecked = s.DocShowSignature;
+            DocShowQrCodeCheck.IsChecked = s.DocShowQrCode;
+            DocShowDocNumberCheck.IsChecked = s.DocShowDocumentNumber;
+            DocShowDateCheck.IsChecked = s.DocShowDate;
+            DocShowUsernameCheck.IsChecked = s.DocShowUsername;
+            _docFieldPreferences = s.DocFieldPreferences;
+            RebuildDocTypeFieldCheckboxes();
 
             if (AppSession.IsAdmin)
             {
@@ -136,6 +169,13 @@ public partial class SettingsView : UserControl, IRefreshableView
         }
     }
 
+    private string? ResolveLogoPathToStore()
+    {
+        if (string.Equals(LogoPathBox.Tag as string, MediaHelper.RemovedImageSentinel, StringComparison.Ordinal))
+            return MediaHelper.RemovedImageSentinel;
+        return string.IsNullOrWhiteSpace(LogoPathBox.Text) ? null : LogoPathBox.Text;
+    }
+
     private Setting BuildUpdatedSettingsFromUi()
     {
         MediaHelper.TryParseDecimal(TaxRateBox.Text, out var taxRate);
@@ -149,7 +189,7 @@ public partial class SettingsView : UserControl, IRefreshableView
             Phone = PhoneBox.Text,
             ReceiptFooter = FooterBox.Text,
             CurrencySymbol = string.IsNullOrWhiteSpace(CurrencyBox.Text) ? string.Empty : CurrencyBox.Text.Trim(),
-            LogoPath = string.IsNullOrWhiteSpace(LogoPathBox.Text) ? null : LogoPathBox.Text,
+            LogoPath = ResolveLogoPathToStore(),
             LogoBase64 = _logoBase64,
             HeroImagePath = string.IsNullOrWhiteSpace(HeroPathBox.Text) ? null : HeroPathBox.Text,
             HeroImageBase64 = _heroImageBase64,
@@ -160,7 +200,20 @@ public partial class SettingsView : UserControl, IRefreshableView
             PrinterName = string.IsNullOrWhiteSpace(PrinterCombo.Text) ? null : PrinterCombo.Text.Trim(),
             PaperWidth = PaperWidthCombo.SelectedIndex == 1 ? "58mm" : "80mm",
             AutoPrintOnSave = AutoPrintCheck.IsChecked == true,
-            CashierPermissions = AppSession.CurrentSettings.CashierPermissions
+            CashierPermissions = AppSession.CurrentSettings.CashierPermissions,
+            DocumentTitle = string.IsNullOrWhiteSpace(DocTitleBox.Text) ? "كشف حساب" : DocTitleBox.Text.Trim(),
+            DocumentClosingPhrase = DocClosingPhraseBox.Text?.Trim() ?? string.Empty,
+            DocumentFooterText = DocFooterTextBox.Text?.Trim() ?? string.Empty,
+            DocShowLogo = DocShowLogoCheck.IsChecked == true,
+            DocShowPhone = DocShowPhoneCheck.IsChecked == true,
+            DocShowAddress = DocShowAddressCheck.IsChecked == true,
+            DocShowNotes = DocShowNotesCheck.IsChecked == true,
+            DocShowSignature = DocShowSignatureCheck.IsChecked == true,
+            DocShowQrCode = DocShowQrCodeCheck.IsChecked == true,
+            DocShowDocumentNumber = DocShowDocNumberCheck.IsChecked == true,
+            DocShowDate = DocShowDateCheck.IsChecked == true,
+            DocShowUsername = DocShowUsernameCheck.IsChecked == true,
+            DocFieldPreferences = _docFieldPreferences
         };
     }
 
@@ -193,13 +246,140 @@ public partial class SettingsView : UserControl, IRefreshableView
             var copied = MediaHelper.CopyImageToMedia(dlg.FileName, "logo");
             if (copied != null)
             {
+                LogoPathBox.Tag = null;
                 LogoPathBox.Text = copied;
                 _logoBase64 = MediaHelper.FileToBase64(copied);
-                LogoPreviewImage.Source = MediaHelper.LoadSafeImage(copied, MediaHelper.DefaultLogoPath, _logoBase64);
+                var img = MediaHelper.LoadSafeImage(copied, MediaHelper.DefaultLogoPath, _logoBase64);
+                LogoPreviewImage.Source = img;
+                DocLogoPreviewImage.Source = img;
+                _isLoading = true;
+                DocShowLogoCheck.IsChecked = true;
+                _isLoading = false;
                 ApplyLiveAcrossSystem(persistToDb: true);
                 ToastService.ShowSuccess("تم تغيير الشعار وحفظه في قاعدة البيانات وتطبيقه تلقائيًا على النظام.");
             }
         }
+    }
+
+    private void RemoveLogoBtn_Click(object sender, RoutedEventArgs e)
+    {
+        if (!ConfirmDialogWindow.Ask(Window.GetWindow(this), "حذف الشعار", "هل تريد إزالة الشعار الحالي من السندات والواجهة؟"))
+            return;
+
+        LogoPathBox.Tag = MediaHelper.RemovedImageSentinel;
+        LogoPathBox.Text = string.Empty;
+        _logoBase64 = null;
+        LogoPreviewImage.Source = null;
+        DocLogoPreviewImage.Source = null;
+        _isLoading = true;
+        DocShowLogoCheck.IsChecked = false;
+        _isLoading = false;
+        ApplyLiveAcrossSystem(persistToDb: true);
+        ToastService.ShowSuccess("تم حذف الشعار وإخفاؤه من المستندات.");
+    }
+
+    private void PreviewLogoBtn_Click(object sender, RoutedEventArgs e)
+    {
+        var img = MediaHelper.LoadSafeImage(ResolveLogoPathToStore(), MediaHelper.DefaultLogoPath, _logoBase64);
+        if (img == null)
+        {
+            ToastService.ShowInfo("لا يوجد شعار محدد حاليًا. اضغط على «اختيار / استبدال» لإضافة شعار.");
+            return;
+        }
+
+        var win = new Window
+        {
+            Title = "معاينة شعار المطعم",
+            Width = 360,
+            Height = 360,
+            WindowStartupLocation = WindowStartupLocation.CenterOwner,
+            Owner = Window.GetWindow(this),
+            FlowDirection = FlowDirection.RightToLeft,
+            Background = System.Windows.Media.Brushes.White,
+            Content = new Border
+            {
+                Padding = new Thickness(20),
+                Child = new Image
+                {
+                    Source = img,
+                    Stretch = System.Windows.Media.Stretch.Uniform
+                }
+            }
+        };
+        win.ShowDialog();
+    }
+
+    private DocumentType SelectedConfiguredDocType =>
+        (DocTypeConfigCombo.SelectedItem as DocTypeComboItem)?.Type ?? DocumentType.CustomerStatement;
+
+    private void RebuildDocTypeFieldCheckboxes()
+    {
+        if (DocTypeFieldsGrid == null) return;
+        DocTypeFieldsGrid.Children.Clear();
+
+        var docType = SelectedConfiguredDocType;
+        var map = AppSession.ParseDocFieldPreferences(docType, _docFieldPreferences);
+        foreach (var (key, label) in DocumentFieldCatalog.GetConfigurableFields(docType))
+        {
+            var cb = new CheckBox
+            {
+                Content = label,
+                Tag = key,
+                IsChecked = !map.TryGetValue(key, out var on) || on,
+                Margin = new Thickness(4, 6, 4, 6),
+                FontWeight = FontWeights.SemiBold
+            };
+            cb.Checked += DocFieldPrefCheck_Changed;
+            cb.Unchecked += DocFieldPrefCheck_Changed;
+            DocTypeFieldsGrid.Children.Add(cb);
+        }
+    }
+
+    private void DocTypeConfigCombo_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        RebuildDocTypeFieldCheckboxes();
+    }
+
+    private void DocFieldPrefCheck_Changed(object sender, RoutedEventArgs e)
+    {
+        if (_isLoading) return;
+        var docType = SelectedConfiguredDocType;
+        var values = new Dictionary<string, bool>(StringComparer.OrdinalIgnoreCase);
+        foreach (var cb in DocTypeFieldsGrid.Children.OfType<CheckBox>())
+        {
+            if (cb.Tag is string key)
+                values[key] = cb.IsChecked == true;
+        }
+        _docFieldPreferences = AppSession.UpsertDocFieldPreferences(_docFieldPreferences, docType, values);
+        ApplyLiveAcrossSystem(persistToDb: true);
+    }
+
+    private void DocSelectAllFieldsBtn_Click(object sender, RoutedEventArgs e)
+    {
+        _isLoading = true;
+        var values = new Dictionary<string, bool>(StringComparer.OrdinalIgnoreCase);
+        foreach (var cb in DocTypeFieldsGrid.Children.OfType<CheckBox>())
+        {
+            cb.IsChecked = true;
+            if (cb.Tag is string key)
+                values[key] = true;
+        }
+        _isLoading = false;
+        _docFieldPreferences = AppSession.UpsertDocFieldPreferences(_docFieldPreferences, SelectedConfiguredDocType, values);
+        ApplyLiveAcrossSystem(persistToDb: true);
+        ToastService.ShowSuccess("تم تفعيل جميع حقول هذا النوع.");
+    }
+
+    private void PreviewDocTemplateBtn_Click(object sender, RoutedEventArgs e)
+    {
+        var docType = SelectedConfiguredDocType;
+        var previewSettings = BuildUpdatedSettingsFromUi();
+        WindowGuard.ShowSingleModal(Window.GetWindow(this), () => new LargeDocumentPreviewWindow(
+            $"معاينة تجريبية: {DocumentFieldCatalog.GetArabicName(docType)}",
+            DocumentFieldCatalog.GetArabicName(docType),
+            () => DocumentTemplateService.BuildA4Document(
+                DocumentTemplateService.CreateSamplePreviewRequest(docType),
+                previewSettings)));
     }
 
     private void BrowseHeroBtn_Click(object sender, RoutedEventArgs e)

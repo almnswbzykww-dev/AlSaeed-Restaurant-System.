@@ -1,0 +1,184 @@
+<UserControl x:Class="RestaurantPOS.Views.PurchasesView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="clr-namespace:RestaurantPOS.Controls"
+             FlowDirection="RightToLeft">
+    <Grid Margin="14">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="12" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <!-- Page Banner -->
+        <controls:PageHeaderBanner Grid.Row="0" PageTitle="إدارة فواتير المشتريات" IconGeometry="{StaticResource IconPurchases}">
+            <controls:PageHeaderBanner.RightContent>
+                <StackPanel Orientation="Horizontal">
+                    <Button Style="{StaticResource SecondaryButtonStyle}" Padding="12,6" Margin="0,0,8,0" Click="RefreshBtn_Click" Content="تحديث السجل" />
+                    <Button Style="{StaticResource PrimaryButtonStyle}" Padding="14,6" Click="PrintPurchaseBtn_Click">
+                        <StackPanel Orientation="Horizontal">
+                            <Path Data="{StaticResource IconPrint}" Fill="White" Width="14" Height="14" Stretch="Uniform" Margin="0,0,6,0" />
+                            <TextBlock Text="طباعة الفاتورة" />
+                        </StackPanel>
+                    </Button>
+                </StackPanel>
+            </controls:PageHeaderBanner.RightContent>
+        </controls:PageHeaderBanner>
+
+        <Grid Grid.Row="2">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="1.25*" />
+                <ColumnDefinition Width="14" />
+                <ColumnDefinition Width="1*" />
+            </Grid.ColumnDefinitions>
+
+            <!-- Saved Purchases List -->
+            <Border Grid.Column="0" Style="{StaticResource CardBorderStyle}">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="8" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+                    <TextBlock Grid.Row="0" Text="سجل فواتير المشتريات المحفوظة" FontWeight="Bold" FontSize="15" Foreground="{StaticResource PurplePrimaryBrush}" />
+                    <DataGrid x:Name="PurchasesGrid" Grid.Row="2" IsReadOnly="True">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="رقم الفاتورة" Binding="{Binding InvoiceNumber}" Width="120" />
+                            <DataGridTextColumn Header="التاريخ" Binding="{Binding PurchaseDate, StringFormat=dd/MM/yyyy, ConverterCulture=en-US}" Width="100" />
+                            <DataGridTextColumn Header="اسم الشركة / المورد" Binding="{Binding SupplierName}" Width="*" />
+                            <DataGridTextColumn Header="الإجمالي" Binding="{Binding TotalAmount, StringFormat=0.##, ConverterCulture=en-US}" Width="95" />
+                            <DataGridTextColumn Header="المدفوع" Binding="{Binding PaidAmount, StringFormat=0.##, ConverterCulture=en-US}" Width="95" />
+                            <DataGridTextColumn Header="المتبقي" Binding="{Binding RemainingAmount, Mode=OneWay, StringFormat=0.##, ConverterCulture=en-US}" Width="95" />
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </Grid>
+            </Border>
+
+            <!-- New Purchase Entry -->
+            <Border Grid.Column="2" Style="{StaticResource CardBorderStyle}">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+
+                    <StackPanel Grid.Row="0">
+                        <Border Background="{StaticResource PurpleHeaderGradient}" CornerRadius="8" Padding="10,8" Margin="0,0,0,10">
+                            <TextBlock Text="تسجيل فاتورة مشتريات جديدة" Foreground="White" FontWeight="Bold" FontSize="14.5" />
+                        </Border>
+
+                        <Grid Margin="0,0,0,8">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="8" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0">
+                                <TextBlock Text="اسم الشركة:" FontWeight="SemiBold" Margin="0,0,0,3" />
+                                <TextBox x:Name="CompanyNameBox" ToolTip="اكتب اسم الشركة أو المورد كتابة" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="2">
+                                <TextBlock Text="رقم فاتورة الشركة:" FontWeight="SemiBold" Margin="0,0,0,3" />
+                                <TextBox x:Name="PurchaseInvoiceNoBox" />
+                            </StackPanel>
+                        </Grid>
+
+                        <Grid Margin="0,0,0,8">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="1.2*" />
+                                <ColumnDefinition Width="8" />
+                                <ColumnDefinition Width="0.7*" />
+                                <ColumnDefinition Width="8" />
+                                <ColumnDefinition Width="0.8*" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0">
+                                <TextBlock Text="الصنف (اختياري لزيادة المخزون):" FontWeight="SemiBold" Margin="0,0,0,3" />
+                                <ComboBox x:Name="PurchaseProductCombo" DisplayMemberPath="Name" IsEditable="True" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="2">
+                                <TextBlock Text="الكمية:" FontWeight="SemiBold" Margin="0,0,0,3" />
+                                <TextBox x:Name="ItemQtyBox" Text="1" TextChanged="DraftInputs_TextChanged" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="4">
+                                <TextBlock Text="السعر:" FontWeight="SemiBold" Margin="0,0,0,3" />
+                                <TextBox x:Name="ItemCostBox" Text="0" TextChanged="DraftInputs_TextChanged" />
+                            </StackPanel>
+                        </Grid>
+                        <Grid Margin="0,0,0,8">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="8" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <Button Grid.Column="0" Style="{StaticResource SecondaryButtonStyle}" Click="AddPurchaseLineBtn_Click">
+                                <StackPanel Orientation="Horizontal">
+                                    <Path Data="{StaticResource IconPlus}" Fill="{StaticResource PurplePrimaryBrush}" Width="13" Height="13" Stretch="Uniform" Margin="0,0,6,0" />
+                                    <TextBlock Text="إضافة بند للفاتورة" />
+                                </StackPanel>
+                            </Button>
+                            <Button Grid.Column="2" Style="{StaticResource DangerButtonStyle}" Padding="12,6" Click="RemoveDraftLineBtn_Click">
+                                <StackPanel Orientation="Horizontal">
+                                    <Path Data="{StaticResource IconDelete}" Fill="White" Width="13" Height="13" Stretch="Uniform" Margin="0,0,5,0" />
+                                    <TextBlock Text="حذف بند" />
+                                </StackPanel>
+                            </Button>
+                        </Grid>
+                    </StackPanel>
+
+                    <DataGrid x:Name="DraftLinesGrid" Grid.Row="1" IsReadOnly="True" Margin="0,0,0,8">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="الصنف" Binding="{Binding ProductName}" Width="*" />
+                            <DataGridTextColumn Header="الكمية" Binding="{Binding Quantity, StringFormat=0.##, ConverterCulture=en-US}" Width="70" />
+                            <DataGridTextColumn Header="السعر" Binding="{Binding UnitCost, StringFormat=0.##, ConverterCulture=en-US}" Width="80" />
+                            <DataGridTextColumn Header="الإجمالي" Binding="{Binding LineTotal, Mode=OneWay, StringFormat=0.##, ConverterCulture=en-US}" Width="90" />
+                        </DataGrid.Columns>
+                    </DataGrid>
+
+                    <StackPanel Grid.Row="2">
+                        <Grid Margin="0,0,0,8">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="8" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="8" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0">
+                                <TextBlock Text="الإجمالي:" FontWeight="Bold" />
+                                <TextBlock x:Name="PurchaseTotalText" Text="0" FontWeight="Bold" FontSize="16" Foreground="{StaticResource PurplePrimaryBrush}" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="2">
+                                <TextBlock Text="المدفوع:" FontWeight="SemiBold" />
+                                <TextBox x:Name="PurchasePaidBox" Text="0" TextChanged="PurchasePaidBox_TextChanged" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="4">
+                                <TextBlock Text="المتبقي:" FontWeight="Bold" />
+                                <TextBlock x:Name="PurchaseRemainingText" Text="0" FontWeight="Bold" FontSize="16" Foreground="{StaticResource DangerBrush}" />
+                            </StackPanel>
+                        </Grid>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="8" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <Button Grid.Column="0" Style="{StaticResource PrimaryButtonStyle}" Height="42" Click="SavePurchaseBtn_Click">
+                                <StackPanel Orientation="Horizontal">
+                                    <Path Data="{StaticResource IconSave}" Fill="White" Width="15" Height="15" Stretch="Uniform" Margin="0,0,8,0" />
+                                    <TextBlock Text="حفظ الفاتورة" />
+                                </StackPanel>
+                            </Button>
+                            <Button Grid.Column="2" Style="{StaticResource SuccessButtonStyle}" Height="42" Click="SaveAndPrintPurchaseBtn_Click">
+                                <StackPanel Orientation="Horizontal">
+                                    <Path Data="{StaticResource IconPrint}" Fill="White" Width="15" Height="15" Stretch="Uniform" Margin="0,0,8,0" />
+                                    <TextBlock Text="حفظ وطباعة الفاتورة" />
+                                </StackPanel>
+                            </Button>
+                        </Grid>
+                    </StackPanel>
+                </Grid>
+            </Border>
+        </Grid>
+    </Grid>
+</UserControl>

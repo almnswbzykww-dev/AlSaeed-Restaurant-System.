@@ -3,6 +3,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
+using System.Windows.Threading;
 using RestaurantPOS.Controls;
 using RestaurantPOS.Models;
 using RestaurantPOS.Services;
@@ -14,6 +15,7 @@ public partial class ShiftDialogWindow : Window
     private static readonly CultureInfo Inv = CultureInfo.InvariantCulture;
     private readonly bool _isOpening;
     private readonly ShiftService _shiftService = new();
+    private readonly DispatcherTimer _clockTimer;
     private CashierShift? _liveShift;
     private bool _isInitializing = true;
 
@@ -24,14 +26,18 @@ public partial class ShiftDialogWindow : Window
         _isInitializing = false;
         _isOpening = isOpening;
 
+        _clockTimer = new DispatcherTimer(DispatcherPriority.Normal) { Interval = TimeSpan.FromSeconds(1) };
+        _clockTimer.Tick += (_, _) => UpdateDialogClock();
+        Closed += (_, _) => _clockTimer.Stop();
+
         if (_isOpening)
         {
             HeaderText.Text = "فتح وردية كاشير جديدة";
             ConfirmButton.Content = "فتح الوردية";
             OpenPanel.Visibility = Visibility.Visible;
             ClosePanel.Visibility = Visibility.Collapsed;
-            OpenCashierText.Text = $"الكاشير: {AppSession.CurrentCashierName}";
-            OpenTimeText.Text = $"وقت البدء: {DateTime.Now.ToString("dd/MM/yyyy HH:mm", Inv)}";
+            OpenCashierText.Text = $"اسم الكاشير: {AppSession.CurrentCashierName}";
+            UpdateDialogClock();
         }
         else
         {
@@ -41,6 +47,17 @@ public partial class ShiftDialogWindow : Window
             ClosePanel.Visibility = Visibility.Visible;
             LoadCloseShiftDetails();
         }
+
+        _clockTimer.Start();
+    }
+
+    private void UpdateDialogClock()
+    {
+        var nowStr = AppSession.FormatArabicDateTime12H(DateTime.Now);
+        if (_isOpening)
+            OpenTimeText.Text = $"وقت وتاريخ فتح الوردية: {nowStr}";
+        else
+            CloseNowTimeText.Text = nowStr;
     }
 
     private void TitleBar_MouseDown(object sender, MouseButtonEventArgs e)
@@ -58,7 +75,8 @@ public partial class ShiftDialogWindow : Window
         if (_liveShift == null) return;
 
         CloseCashierText.Text = _liveShift.CashierName;
-        CloseOpenTimeText.Text = _liveShift.OpenedAt.ToString("dd/MM/yyyy HH:mm", Inv);
+        CloseOpenTimeText.Text = AppSession.FormatArabicDateTime12H(_liveShift.OpenedAt);
+        CloseNowTimeText.Text = AppSession.FormatArabicDateTime12H(DateTime.Now);
         CloseInvoicesText.Text = _liveShift.TotalInvoices.ToString(Inv);
         CloseTotalSalesText.Text = _liveShift.TotalSales.ToString("N2", Inv);
         CloseBreakdownText.Text = string.Format(Inv, "{0:N0} / {1:N0} / {2:N0}", _liveShift.CashSales, _liveShift.TransferSales, _liveShift.BankSales);
@@ -103,7 +121,7 @@ public partial class ShiftDialogWindow : Window
                 ToastService.ShowWarning(res.Message);
                 return;
             }
-            ToastService.ShowSuccess("تم فتح الوردية بنجاح.");
+            ToastService.ShowSuccess(res.Message);
             DialogResult = true;
         }
         else
@@ -115,7 +133,8 @@ public partial class ShiftDialogWindow : Window
                 ToastService.ShowWarning("أدخل الرصيد الفعلي بشكل صحيح.");
                 return;
             }
-            if (!ConfirmDialogWindow.Ask(this, "تأكيد إغلاق الوردية", "هل أنت متأكد من إغلاق الوردية الحالية؟"))
+            if (!ConfirmDialogWindow.Ask(this, "تأكيد إغلاق الوردية",
+                $"هل أنت متأكد من إغلاق وردية الكاشير «{_liveShift.CashierName}» الآن ({AppSession.FormatArabicDateTime12H(DateTime.Now)})؟"))
                 return;
 
             var res = _shiftService.CloseShift(_liveShift.ShiftId, actual);

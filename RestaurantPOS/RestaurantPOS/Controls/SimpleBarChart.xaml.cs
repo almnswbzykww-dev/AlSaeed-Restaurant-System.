@@ -13,59 +13,83 @@ public class ChartBarPoint
 
 public partial class SimpleBarChart : UserControl
 {
+    private IReadOnlyList<ChartBarPoint> _lastPoints = Array.Empty<ChartBarPoint>();
+
     public SimpleBarChart()
     {
         InitializeComponent();
+        BarsHostGrid.SizeChanged += (_, _) => RenderBars();
     }
 
     public void SetData(string title, IReadOnlyList<ChartBarPoint> points)
     {
-        ChartTitleText.Text = title;
+        ChartTitleText.Text = string.IsNullOrWhiteSpace(title) ? "الرسم البياني" : title;
+        _lastPoints = points?.ToList() ?? new List<ChartBarPoint>();
+        RenderBars();
+    }
+
+    private Brush ResolveBrush(string key, Color fallbackColor)
+        => TryFindResource(key) as Brush ?? new SolidColorBrush(fallbackColor);
+
+    private void RenderBars()
+    {
         BarsHostGrid.Children.Clear();
         BarsHostGrid.ColumnDefinitions.Clear();
 
-        if (points == null || points.Count == 0)
+        var mutedBrush = ResolveBrush("TextMutedBrush", Color.FromRgb(108, 99, 122));
+
+        if (_lastPoints == null || _lastPoints.Count == 0)
         {
             BarsHostGrid.Children.Add(new TextBlock
             {
                 Text = "لا توجد بيانات للرسم البياني في هذه الفترة",
-                Foreground = (Brush)FindResource("TextMutedBrush"),
+                Foreground = mutedBrush,
                 HorizontalAlignment = HorizontalAlignment.Center,
                 VerticalAlignment = VerticalAlignment.Center
             });
             return;
         }
 
-        var maxVal = points.Max(p => p.Value);
+        var maxVal = _lastPoints.Max(p => p.Value);
         if (maxVal <= 0) maxVal = 1m;
 
-        var barBrush = (Brush)FindResource("PurpleButtonGradient");
-        var textBrush = (Brush)FindResource("TextDarkBrush");
-        var mutedBrush = (Brush)FindResource("TextMutedBrush");
+        var barBrush = ResolveBrush("PurpleButtonGradient", Color.FromRgb(91, 44, 131));
+        var textBrush = ResolveBrush("TextDarkBrush", Color.FromRgb(36, 20, 56));
 
-        for (int i = 0; i < points.Count; i++)
+        double availableHeight = BarsHostGrid.ActualHeight > 50
+            ? BarsHostGrid.ActualHeight
+            : (BarsHostGrid.MinHeight > 50 ? BarsHostGrid.MinHeight : 110);
+        double maxBarHeight = Math.Max(20, availableHeight - 40);
+
+        for (int i = 0; i < _lastPoints.Count; i++)
         {
             BarsHostGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-            var pt = points[i];
+            var pt = _lastPoints[i];
+            var safeVal = pt.Value < 0m ? 0m : pt.Value;
 
-            double ratio = (double)(pt.Value / maxVal);
-            double barHeight = Math.Max(8, ratio * 95);
+            double ratio = (double)(safeVal / maxVal);
+            double barHeight = safeVal == 0m ? 4 : Math.Max(6, ratio * maxBarHeight);
+
+            var valueLabel = safeVal >= 10m || safeVal == decimal.Truncate(safeVal)
+                ? safeVal.ToString("N0", CultureInfo.InvariantCulture)
+                : safeVal.ToString("0.##", CultureInfo.InvariantCulture);
 
             var stack = new StackPanel
             {
                 VerticalAlignment = VerticalAlignment.Bottom,
                 HorizontalAlignment = HorizontalAlignment.Center,
-                Margin = new Thickness(4, 0, 4, 0)
+                Margin = new Thickness(4, 0, 4, 0),
+                ToolTip = $"{pt.Label}: {safeVal.ToString("N2", CultureInfo.InvariantCulture)}"
             };
 
             stack.Children.Add(new TextBlock
             {
-                Text = pt.Value.ToString("N0", CultureInfo.InvariantCulture),
+                Text = valueLabel,
                 FontSize = 11,
                 FontWeight = FontWeights.Bold,
                 Foreground = textBrush,
                 HorizontalAlignment = HorizontalAlignment.Center,
-                Margin = new Thickness(0, 0, 0, 3)
+                Margin = new Thickness(0, 0, 0, 2)
             });
 
             stack.Children.Add(new Border
@@ -84,8 +108,8 @@ public partial class SimpleBarChart : UserControl
                 Foreground = mutedBrush,
                 HorizontalAlignment = HorizontalAlignment.Center,
                 TextTrimming = TextTrimming.CharacterEllipsis,
-                MaxWidth = 80,
-                Margin = new Thickness(0, 4, 0, 0)
+                MaxWidth = 88,
+                Margin = new Thickness(0, 3, 0, 0)
             });
 
             Grid.SetColumn(stack, i);

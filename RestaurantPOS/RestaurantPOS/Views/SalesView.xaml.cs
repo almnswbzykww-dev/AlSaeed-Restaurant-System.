@@ -13,30 +13,39 @@ namespace RestaurantPOS.Views;
 public partial class SalesView : UserControl, IRefreshableView
 {
     private static readonly CultureInfo Inv = CultureInfo.InvariantCulture;
+    private bool _isInitializing = true;
+
     public SalesView()
     {
+        _isInitializing = true;
         InitializeComponent();
         FromDatePicker.SelectedDate = DateTime.Today;
         ToDatePicker.SelectedDate = DateTime.Today;
+        _isInitializing = false;
         RefreshData();
     }
 
     public void RefreshData()
     {
-        var from = (FromDatePicker.SelectedDate ?? DateTime.Today).Date;
-        var to = (ToDatePicker.SelectedDate ?? DateTime.Today).Date.AddDays(1);
+        if (_isInitializing) return;
+
+        var fromDate = (FromDatePicker.SelectedDate ?? DateTime.Today).Date;
+        var toDate = (ToDatePicker.SelectedDate ?? DateTime.Today).Date;
+        if (fromDate > toDate)
+            (fromDate, toDate) = (toDate, fromDate);
+        var to = toDate.AddDays(1);
         int? cashierId = AppSession.IsAdmin ? null : AppSession.CurrentUser?.UserId;
 
         using var db = new AppDbContext();
         var invQ = db.Invoices.AsNoTracking()
-            .Where(i => i.InvoiceDate >= from && i.InvoiceDate < to && i.Status == InvoiceStatus.Completed);
+            .Where(i => i.InvoiceDate >= fromDate && i.InvoiceDate < to && i.Status == InvoiceStatus.Completed);
         if (cashierId.HasValue) invQ = invQ.Where(i => i.UserId == cashierId.Value);
 
         var invoices = invQ.OrderByDescending(i => i.InvoiceDate).ToList();
 
-        var expQ = db.Expenses.AsNoTracking().Where(e => e.ExpenseDate >= from && e.ExpenseDate < to);
+        var expQ = db.Expenses.AsNoTracking().Where(e => e.ExpenseDate >= fromDate && e.ExpenseDate < to);
         if (cashierId.HasValue) expQ = expQ.Where(e => e.UserId == cashierId.Value);
-        var expenses = expQ.Sum(e => e.Amount);
+        var expenses = expQ.Select(e => e.Amount).AsEnumerable().Sum();
 
         var netSales = invoices.Sum(i => i.NetTotal);
         var cash = invoices.Where(i => i.PaymentMethod == PaymentMethods.Cash).Sum(i => i.NetTotal);
@@ -58,7 +67,7 @@ public partial class SalesView : UserControl, IRefreshableView
             .Select(g => new ChartBarPoint { Label = g.Key.ToString("dd/MM", Inv), Value = g.Sum(x => x.NetTotal) })
             .ToList();
 
-        if (chartPoints.Count <= 1 && invoices.Count > 0)
+        if (chartPoints.Count <= 1 && (invoices.Count > 0 || expenses > 0))
         {
             chartPoints = new List<ChartBarPoint>
             {

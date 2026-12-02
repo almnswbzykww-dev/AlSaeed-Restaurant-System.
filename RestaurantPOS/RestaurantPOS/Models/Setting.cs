@@ -59,4 +59,26 @@ public class Setting
 
     [MaxLength(500)]
     public string? CashierPermissions { get; set; }
+
+    // Unified A4 Documents & Statements Settings (does NOT alter Cashier Thermal Receipts)
+    [MaxLength(150)]
+    public string DocumentTitle { get; set; } = "كشف حساب";
+
+    [MaxLength(250)]
+    public string DocumentClosingPhrase { get; set; } = "شكراً لاختياركم — مع أطيب التحيات";
+
+    [MaxLength(250)]
+    public string DocumentFooterText { get; set; } = string.Empty;
+
+    public bool DocShowLogo { get; set; } = true;
+    public bool DocShowPhone { get; set; } = true;
+    public bool DocShowAddress { get; set; } = true;
+    public bool DocShowNotes { get; set; } = true;
+    public bool DocShowSignature { get; set; } = true;
+    public bool DocShowQrCode { get; set; } = true;
+    public bool DocShowDocumentNumber { get; set; } = true;
+    public bool DocShowDate { get; set; } = true;
+    public bool DocShowUsername { get; set; } = true;
+
+    public string? DocFieldPreferences { get; set; }
 }

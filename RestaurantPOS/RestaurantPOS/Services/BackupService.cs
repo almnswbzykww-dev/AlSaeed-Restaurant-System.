@@ -51,8 +51,8 @@ public class BackupService
             var products = db.Products.AsNoTracking().Include(p => p.Category).OrderBy(p => p.Code).ToList();
             var invoices = db.Invoices.AsNoTracking().OrderByDescending(i => i.InvoiceDate).Take(100).ToList();
             var expenses = db.Expenses.AsNoTracking().OrderByDescending(e => e.ExpenseDate).Take(50).ToList();
-            var totalSales = db.Invoices.AsNoTracking().Sum(i => (decimal?)i.NetTotal) ?? 0m;
-            var totalExpenses = db.Expenses.AsNoTracking().Sum(e => (decimal?)e.Amount) ?? 0m;
+            var totalSales = db.Invoices.AsNoTracking().Select(i => i.NetTotal).AsEnumerable().Sum();
+            var totalExpenses = db.Expenses.AsNoTracking().Select(e => e.Amount).AsEnumerable().Sum();
 
             Document.Create(container =>
             {

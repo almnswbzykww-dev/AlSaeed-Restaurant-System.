@@ -12,9 +12,15 @@
 
         <controls:PageHeaderBanner Grid.Row="0" PageTitle="إدارة الموردين" IconGeometry="{StaticResource IconSuppliers}">
             <controls:PageHeaderBanner.RightContent>
-                <StackPanel Orientation="Horizontal">
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                     <TextBlock Text="بحث عن مورد:" FontWeight="Bold" VerticalAlignment="Center" Margin="0,0,8,0" />
-                    <TextBox x:Name="SearchBox" Width="250" TextChanged="SearchBox_TextChanged" />
+                    <TextBox x:Name="SearchBox" Width="230" Margin="0,0,10,0" TextChanged="SearchBox_TextChanged" />
+                    <Button Style="{StaticResource SuccessButtonStyle}" Padding="14,6" Click="PrintSupplierStatementBtn_Click">
+                        <StackPanel Orientation="Horizontal">
+                            <Path Data="{StaticResource IconPrint}" Fill="White" Width="14" Height="14" Stretch="Uniform" Margin="0,0,6,0" />
+                            <TextBlock Text="كشف حساب المورد A4" />
+                        </StackPanel>
+                    </Button>
                 </StackPanel>
             </controls:PageHeaderBanner.RightContent>
         </controls:PageHeaderBanner>

@@ -1,0 +1,96 @@
+<UserControl x:Class="RestaurantPOS.Views.SalesView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="clr-namespace:RestaurantPOS.Controls"
+             FlowDirection="RightToLeft">
+    <Grid Margin="14">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="10" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="10" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <!-- Header & Date Preset Filters -->
+        <controls:PageHeaderBanner Grid.Row="0" PageTitle="المبيعات والأرباح" IconGeometry="{StaticResource IconSales}">
+            <controls:PageHeaderBanner.RightContent>
+                <StackPanel Orientation="Horizontal">
+                    <Button Content="اليوم" Style="{StaticResource PrimaryButtonStyle}" MinHeight="34" Padding="12,5" Margin="3,0" Click="TodayFilter_Click" />
+                    <Button Content="أمس" Style="{StaticResource SecondaryButtonStyle}" MinHeight="34" Padding="12,5" Margin="3,0" Click="YesterdayFilter_Click" />
+                    <Button Content="هذا الأسبوع" Style="{StaticResource SecondaryButtonStyle}" MinHeight="34" Padding="12,5" Margin="3,0" Click="WeekFilter_Click" />
+                    <Button Content="هذا الشهر" Style="{StaticResource SecondaryButtonStyle}" MinHeight="34" Padding="12,5" Margin="3,0" Click="MonthFilter_Click" />
+                    <TextBlock Text="من:" VerticalAlignment="Center" Margin="10,0,4,0" FontWeight="SemiBold" />
+                    <DatePicker x:Name="FromDatePicker" Width="125" />
+                    <TextBlock Text="إلى:" VerticalAlignment="Center" Margin="8,0,4,0" FontWeight="SemiBold" />
+                    <DatePicker x:Name="ToDatePicker" Width="125" />
+                    <Button Content="عرض" Style="{StaticResource PrimaryButtonStyle}" MinHeight="34" Margin="8,0,0,0" Click="CustomFilter_Click" />
+                </StackPanel>
+            </controls:PageHeaderBanner.RightContent>
+        </controls:PageHeaderBanner>
+
+        <!-- KPIs Row -->
+        <UniformGrid Grid.Row="2" Columns="6">
+            <Border Style="{StaticResource KpiCardStyle}">
+                <StackPanel HorizontalAlignment="Center">
+                    <TextBlock Text="مبيعات الفترة" Foreground="{StaticResource TextMutedBrush}" FontSize="12" HorizontalAlignment="Center" />
+                    <TextBlock x:Name="TotalSalesText" Text="0.00" FontSize="19" FontWeight="Bold" Foreground="{StaticResource PurplePrimaryBrush}" HorizontalAlignment="Center" Margin="0,4,0,0" />
+                </StackPanel>
+            </Border>
+            <Border Style="{StaticResource KpiCardStyle}">
+                <StackPanel HorizontalAlignment="Center">
+                    <TextBlock Text="عدد الفواتير" Foreground="{StaticResource TextMutedBrush}" FontSize="12" HorizontalAlignment="Center" />
+                    <TextBlock x:Name="InvoiceCountText" Text="0" FontSize="19" FontWeight="Bold" HorizontalAlignment="Center" Margin="0,4,0,0" />
+                </StackPanel>
+            </Border>
+            <Border Style="{StaticResource KpiCardStyle}">
+                <StackPanel HorizontalAlignment="Center">
+                    <TextBlock Text="النقدي" Foreground="{StaticResource TextMutedBrush}" FontSize="12" HorizontalAlignment="Center" />
+                    <TextBlock x:Name="CashText" Text="0.00" FontSize="19" FontWeight="Bold" Foreground="{StaticResource SuccessBrush}" HorizontalAlignment="Center" Margin="0,4,0,0" />
+                </StackPanel>
+            </Border>
+            <Border Style="{StaticResource KpiCardStyle}">
+                <StackPanel HorizontalAlignment="Center">
+                    <TextBlock Text="التحويل والشبكة" Foreground="{StaticResource TextMutedBrush}" FontSize="12" HorizontalAlignment="Center" />
+                    <TextBlock x:Name="TransferText" Text="0.00" FontSize="19" FontWeight="Bold" HorizontalAlignment="Center" Margin="0,4,0,0" />
+                </StackPanel>
+            </Border>
+            <Border Style="{StaticResource KpiCardStyle}">
+                <StackPanel HorizontalAlignment="Center">
+                    <TextBlock Text="المصروفات" Foreground="{StaticResource TextMutedBrush}" FontSize="12" HorizontalAlignment="Center" />
+                    <TextBlock x:Name="ExpensesText" Text="0.00" FontSize="19" FontWeight="Bold" Foreground="{StaticResource DangerBrush}" HorizontalAlignment="Center" Margin="0,4,0,0" />
+                </StackPanel>
+            </Border>
+            <Border Style="{StaticResource KpiCardStyle}" Background="{StaticResource PurpleButtonGradient}">
+                <StackPanel HorizontalAlignment="Center">
+                    <TextBlock Text="صافي الدخل" Foreground="#EFEAF8" FontWeight="Bold" FontSize="12" HorizontalAlignment="Center" />
+                    <TextBlock x:Name="NetIncomeText" Text="0.00" FontSize="19" FontWeight="Bold" Foreground="White" HorizontalAlignment="Center" Margin="0,4,0,0" />
+                </StackPanel>
+            </Border>
+        </UniformGrid>
+
+        <!-- Sales Table + Chart Split -->
+        <Grid Grid.Row="4">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="1.45*" />
+                <ColumnDefinition Width="12" />
+                <ColumnDefinition Width="1*" />
+            </Grid.ColumnDefinitions>
+
+            <Border Grid.Column="0" Style="{StaticResource CardBorderStyle}">
+                <DataGrid x:Name="SalesGrid" IsReadOnly="True">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="رقم الفاتورة" Binding="{Binding InvoiceNumber}" Width="140" />
+                        <DataGridTextColumn Header="التاريخ والوقت" Binding="{Binding InvoiceDate, StringFormat=dd/MM/yyyy HH:mm, ConverterCulture=en-US}" Width="125" />
+                        <DataGridTextColumn Header="الزبون" Binding="{Binding CustomerName}" Width="*" />
+                        <DataGridTextColumn Header="الكاشير" Binding="{Binding CashierName}" Width="105" />
+                        <DataGridTextColumn Header="الدفع" Binding="{Binding PaymentMethod}" Width="80" />
+                        <DataGridTextColumn Header="الصافي" Binding="{Binding NetTotal, StringFormat=N2, ConverterCulture=en-US}" Width="95" />
+                    </DataGrid.Columns>
+                </DataGrid>
+            </Border>
+
+            <controls:SimpleBarChart x:Name="SalesChart" Grid.Column="2" />
+        </Grid>
+    </Grid>
+</UserControl>

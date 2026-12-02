@@ -186,30 +186,122 @@
                 </StackPanel>
 
                 <!-- Dynamic Section B: Non-Salary Category Fields -->
-                <Grid x:Name="GeneralFieldsPanel" Margin="0,0,0,8">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="1.4*" />
-                        <ColumnDefinition Width="10" />
-                        <ColumnDefinition Width="Auto" />
-                        <ColumnDefinition Width="10" />
-                        <ColumnDefinition Width="Auto" />
-                    </Grid.ColumnDefinitions>
+                <StackPanel x:Name="GeneralFieldsPanel" Margin="0,0,0,8">
+                    <Grid Margin="0,0,0,6">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="150" />
+                            <ColumnDefinition Width="10" />
+                            <ColumnDefinition Width="1.4*" />
+                            <ColumnDefinition Width="10" />
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="10" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
 
-                    <StackPanel Grid.Column="0">
-                        <TextBlock x:Name="RecipientLabelText" Text="اسم المؤجر / العقار:" FontWeight="SemiBold" Margin="0,0,0,3" />
-                        <TextBox x:Name="RecipientBox" Height="34" />
-                    </StackPanel>
+                        <StackPanel Grid.Column="0">
+                            <TextBlock Text="نوع السند:" FontWeight="SemiBold" Margin="0,0,0,3" />
+                            <ComboBox x:Name="VoucherKindCombo" Height="34" SelectionChanged="VoucherKindCombo_SelectionChanged" />
+                        </StackPanel>
 
-                    <StackPanel x:Name="ReferencePanel" Grid.Column="2" Width="210">
-                        <TextBlock x:Name="ReferenceLabelText" Text="رقم العقد / المرجع:" FontWeight="SemiBold" Margin="0,0,0,3" />
-                        <TextBox x:Name="ReferenceBox" Height="34" />
-                    </StackPanel>
+                        <StackPanel Grid.Column="2">
+                            <TextBlock x:Name="RecipientLabelText" Text="اسم المؤجر / العقار:" FontWeight="SemiBold" Margin="0,0,0,3" />
+                            <TextBox x:Name="RecipientBox" Height="34" />
+                        </StackPanel>
 
-                    <StackPanel x:Name="SubTypePanel" Grid.Column="4" Width="210" Visibility="Collapsed">
-                        <TextBlock Text="التصنيف الفرعي / البند:" FontWeight="SemiBold" Margin="0,0,0,3" />
-                        <TextBox x:Name="SubTypeBox" Height="34" />
-                    </StackPanel>
-                </Grid>
+                        <StackPanel x:Name="ReferencePanel" Grid.Column="4" Width="210">
+                            <TextBlock x:Name="ReferenceLabelText" Text="رقم العقد / المرجع:" FontWeight="SemiBold" Margin="0,0,0,3" />
+                            <TextBox x:Name="ReferenceBox" Height="34" />
+                        </StackPanel>
+
+                        <StackPanel x:Name="SubTypePanel" Grid.Column="6" Width="210" Visibility="Collapsed">
+                            <TextBlock Text="التصنيف الفرعي / البند:" FontWeight="SemiBold" Margin="0,0,0,3" />
+                            <TextBox x:Name="SubTypeBox" Height="34" />
+                        </StackPanel>
+                    </Grid>
+
+                    <!-- Conditional Rent Details Row -->
+                    <Border x:Name="RentExtraPanel" Visibility="Collapsed" Background="{StaticResource PurpleSoftBrush}" BorderBrush="{StaticResource PurplePrimaryBrush}" BorderThickness="1" CornerRadius="8" Padding="10,7" Margin="0,2,0,0">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="1.4*" />
+                                <ColumnDefinition Width="10" />
+                                <ColumnDefinition Width="1*" />
+                                <ColumnDefinition Width="10" />
+                                <ColumnDefinition Width="1*" />
+                                <ColumnDefinition Width="10" />
+                                <ColumnDefinition Width="1*" />
+                            </Grid.ColumnDefinitions>
+
+                            <StackPanel Grid.Column="0">
+                                <TextBlock Text="نوع العقار / المحل:" FontWeight="SemiBold" FontSize="12" Margin="0,0,0,3" />
+                                <TextBox x:Name="PropertyTypeBox" Height="32" />
+                            </StackPanel>
+
+                            <StackPanel Grid.Column="2">
+                                <TextBlock Text="تاريخ الاستحقاق:" FontWeight="SemiBold" FontSize="12" Margin="0,0,0,3" />
+                                <TextBox x:Name="DueDateBox" Height="32" />
+                            </StackPanel>
+
+                            <StackPanel Grid.Column="4">
+                                <TextBlock Text="مبلغ الإيجار الكلي:" FontWeight="SemiBold" FontSize="12" Margin="0,0,0,3" />
+                                <TextBox x:Name="RentTotalDueBox" Height="32" TextChanged="RentUtilityNumeric_TextChanged" />
+                            </StackPanel>
+
+                            <Border Grid.Column="6" Background="White" BorderBrush="#BFD4EE" BorderThickness="1" CornerRadius="6" Padding="8,4" VerticalAlignment="Bottom" Height="32">
+                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center" HorizontalAlignment="Center">
+                                    <TextBlock Text="المتبقي: " FontWeight="Bold" FontSize="12" Foreground="{StaticResource TextMutedBrush}" />
+                                    <TextBlock x:Name="RentRemainingText" Text="0" FontWeight="Black" FontSize="13" Foreground="{StaticResource DangerBrush}" />
+                                </StackPanel>
+                            </Border>
+                        </Grid>
+                    </Border>
+
+                    <!-- Conditional Electricity / Water Meter & Balance Row -->
+                    <Border x:Name="UtilityExtraPanel" Visibility="Collapsed" Background="{StaticResource PurpleSoftBrush}" BorderBrush="{StaticResource PurplePrimaryBrush}" BorderThickness="1" CornerRadius="8" Padding="10,7" Margin="0,2,0,0">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="1*" />
+                                <ColumnDefinition Width="10" />
+                                <ColumnDefinition Width="1*" />
+                                <ColumnDefinition Width="10" />
+                                <ColumnDefinition Width="0.9*" />
+                                <ColumnDefinition Width="10" />
+                                <ColumnDefinition Width="1*" />
+                                <ColumnDefinition Width="10" />
+                                <ColumnDefinition Width="1*" />
+                            </Grid.ColumnDefinitions>
+
+                            <StackPanel Grid.Column="0">
+                                <TextBlock Text="القراءة السابقة للعداد:" FontWeight="SemiBold" FontSize="12" Margin="0,0,0,3" />
+                                <TextBox x:Name="PrevReadingBox" Height="32" TextChanged="RentUtilityNumeric_TextChanged" />
+                            </StackPanel>
+
+                            <StackPanel Grid.Column="2">
+                                <TextBlock Text="القراءة الحالية للعداد:" FontWeight="SemiBold" FontSize="12" Margin="0,0,0,3" />
+                                <TextBox x:Name="CurrReadingBox" Height="32" TextChanged="RentUtilityNumeric_TextChanged" />
+                            </StackPanel>
+
+                            <Border Grid.Column="4" Background="White" BorderBrush="#BFD4EE" BorderThickness="1" CornerRadius="6" Padding="8,4" VerticalAlignment="Bottom" Height="32">
+                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center" HorizontalAlignment="Center">
+                                    <TextBlock Text="الاستهلاك: " FontWeight="Bold" FontSize="12" Foreground="{StaticResource TextMutedBrush}" />
+                                    <TextBlock x:Name="ConsumptionText" Text="0" FontWeight="Black" FontSize="13" Foreground="{StaticResource PurplePrimaryBrush}" />
+                                </StackPanel>
+                            </Border>
+
+                            <StackPanel Grid.Column="6">
+                                <TextBlock Text="قيمة الفاتورة الكلية:" FontWeight="SemiBold" FontSize="12" Margin="0,0,0,3" />
+                                <TextBox x:Name="UtilityTotalDueBox" Height="32" TextChanged="RentUtilityNumeric_TextChanged" />
+                            </StackPanel>
+
+                            <Border Grid.Column="8" Background="White" BorderBrush="#BFD4EE" BorderThickness="1" CornerRadius="6" Padding="8,4" VerticalAlignment="Bottom" Height="32">
+                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center" HorizontalAlignment="Center">
+                                    <TextBlock Text="المتبقي: " FontWeight="Bold" FontSize="12" Foreground="{StaticResource TextMutedBrush}" />
+                                    <TextBlock x:Name="UtilityRemainingText" Text="0" FontWeight="Black" FontSize="13" Foreground="{StaticResource DangerBrush}" />
+                                </StackPanel>
+                            </Border>
+                        </Grid>
+                    </Border>
+                </StackPanel>
 
                 <!-- Shared Fields Row -->
                 <Grid Margin="0,0,0,8">
@@ -421,7 +513,7 @@
                     </Grid>
 
                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Left" Margin="0,8,0,0">
-                        <Button Content="طباعة سند صرف A4" Style="{StaticResource SuccessButtonStyle}" Padding="14,6" Margin="0,0,8,0" Click="DetailPrintBtn_Click" />
+                        <Button Content="معاينة / طباعة السند A4" Style="{StaticResource SuccessButtonStyle}" Padding="14,6" Margin="0,0,8,0" Click="DetailPrintBtn_Click" />
                         <Button Content="تعديل" Style="{StaticResource PrimaryButtonStyle}" Padding="14,6" Margin="0,0,8,0" Click="DetailEditBtn_Click" />
                         <Button Content="إغلاق" Style="{StaticResource SecondaryButtonStyle}" Padding="14,6" Click="CloseDetailsBtn_Click" />
                     </StackPanel>

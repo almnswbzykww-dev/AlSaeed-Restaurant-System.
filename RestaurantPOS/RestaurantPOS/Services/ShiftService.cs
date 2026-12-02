@@ -44,8 +44,10 @@ public class ShiftService
 
         AppSession.ActiveShift = shift;
         AppSession.NotifyShiftChanged();
-        AuditService.Log("فتح وردية", "CashierShift", shift.ShiftId, $"فتح وردية برصيد افتتاحي {openingBalance:N2}");
-        return (true, "تم فتح الوردية بنجاح.", shift);
+        var openTimeStr = AppSession.FormatArabicDateTime12H(shift.OpenedAt);
+        AuditService.Log("فتح وردية", "CashierShift", shift.ShiftId,
+            $"فتح وردية الكاشير {shift.CashierName} بتاريخ {openTimeStr} برصيد افتتاحي {openingBalance:N2}");
+        return (true, $"تم فتح الوردية للكاشير «{shift.CashierName}» ({openTimeStr}).", shift);
     }
 
     public CashierShift? ComputeLiveShiftMetrics(int shiftId)
@@ -107,9 +109,10 @@ public class ShiftService
             AppSession.NotifyShiftChanged();
         }
 
+        var closedTimeStr = AppSession.FormatArabicDateTime12H(shift.ClosedAt.Value);
         AuditService.Log("إغلاق وردية", "CashierShift", shift.ShiftId,
-            $"إغلاق وردية {shift.CashierName}: المتوقع {shift.ExpectedBalance:N2} | الفعلي {shift.ActualBalance:N2} | الفرق {shift.Difference:N2}");
-        return (true, "تم إغلاق الوردية بنجاح.", shift);
+            $"إغلاق وردية {shift.CashierName} بتاريخ {closedTimeStr}: المتوقع {shift.ExpectedBalance:N2} | الفعلي {shift.ActualBalance:N2} | الفرق {shift.Difference:N2}");
+        return (true, $"تم إغلاق وردية «{shift.CashierName}» ({closedTimeStr}) بنجاح.", shift);
     }
 
     public List<CashierShift> GetShifts(int? userId = null)

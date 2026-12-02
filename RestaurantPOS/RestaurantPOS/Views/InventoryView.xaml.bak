@@ -1,0 +1,159 @@
+<UserControl x:Class="RestaurantPOS.Views.InventoryView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="clr-namespace:RestaurantPOS.Controls"
+             FlowDirection="RightToLeft">
+    <Grid Margin="14">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="10" />
+            <RowDefinition Height="1.3*" />
+            <RowDefinition Height="10" />
+            <RowDefinition Height="1*" />
+        </Grid.RowDefinitions>
+
+        <controls:PageHeaderBanner Grid.Row="0" PageTitle="إدارة المخزون والتنبيهات" IconGeometry="{StaticResource IconInventory}">
+            <controls:PageHeaderBanner.RightContent>
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <Border x:Name="LowStockAlertBox" CornerRadius="8" Padding="12,5" Margin="0,0,12,0" Background="#FDECEC">
+                        <TextBlock x:Name="LowStockBanner" Text="تنبيه: جاري فحص المخزون..." FontWeight="Bold" Foreground="{StaticResource DangerBrush}" VerticalAlignment="Center" />
+                    </Border>
+                    <CheckBox x:Name="OnlyLowCheck" Content="منخفض المخزون فقط" VerticalAlignment="Center" Margin="0,0,10,0" Checked="FilterChanged" Unchecked="FilterChanged" />
+                    <Button x:Name="AddInventoryBtn" Style="{StaticResource SuccessButtonStyle}" Margin="0,0,6,0" Click="AddInventoryBtn_Click">
+                        <StackPanel Orientation="Horizontal">
+                            <Path Data="{StaticResource IconPlus}" Fill="White" Width="13" Height="13" Stretch="Uniform" Margin="0,0,6,0" />
+                            <TextBlock Text="إضافة مخزون جديد" />
+                        </StackPanel>
+                    </Button>
+                    <Button x:Name="AdjustBtn" Style="{StaticResource PrimaryButtonStyle}" Margin="0,0,6,0" Click="AdjustBtn_Click">
+                        <StackPanel Orientation="Horizontal">
+                            <Path Data="{StaticResource IconEdit}" Fill="White" Width="13" Height="13" Stretch="Uniform" Margin="0,0,6,0" />
+                            <TextBlock Text="تحديث الكمية" />
+                        </StackPanel>
+                    </Button>
+                    <Button x:Name="DeleteInventoryBtn" Style="{StaticResource DangerButtonStyle}" Margin="0,0,6,0" Click="DeleteInventoryBtn_Click">
+                        <StackPanel Orientation="Horizontal">
+                            <Path Data="{StaticResource IconDelete}" Fill="White" Width="13" Height="13" Stretch="Uniform" Margin="0,0,6,0" />
+                            <TextBlock Text="حذف المخزون" />
+                        </StackPanel>
+                    </Button>
+                    <Button Content="تحديث" Style="{StaticResource SecondaryButtonStyle}" Click="RefreshBtn_Click" />
+                </StackPanel>
+            </controls:PageHeaderBanner.RightContent>
+        </controls:PageHeaderBanner>
+
+        <Border Grid.Row="2" Style="{StaticResource CardBorderStyle}">
+            <DataGrid x:Name="StockGrid" IsReadOnly="True">
+                <DataGrid.RowStyle>
+                    <Style TargetType="DataGridRow">
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding IsLowStock}" Value="True">
+                                <Setter Property="Background" Value="#FDECEC" />
+                                <Setter Property="Foreground" Value="#8F1D28" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </DataGrid.RowStyle>
+                <DataGrid.Columns>
+                    <DataGridTextColumn Header="الكود" Binding="{Binding Code}" Width="90" />
+                    <DataGridTextColumn Header="الصنف" Binding="{Binding Name}" Width="1.6*" />
+                    <DataGridTextColumn Header="التصنيف" Binding="{Binding CategoryName, Mode=OneWay}" Width="120" />
+                    <DataGridTextColumn Header="الكمية الحالية" Binding="{Binding CurrentStock, StringFormat=0.##, ConverterCulture=en-US}" Width="110" />
+                    <DataGridTextColumn Header="الوحدة" Binding="{Binding Unit}" Width="90" />
+                    <DataGridTextColumn Header="حد التنبيه" Binding="{Binding ReorderLevel, StringFormat=0.##, ConverterCulture=en-US}" Width="110" />
+                    <DataGridCheckBoxColumn Header="تنبيه انخفاض" Binding="{Binding IsLowStock, Mode=OneWay}" Width="95" />
+                </DataGrid.Columns>
+            </DataGrid>
+        </Border>
+
+        <Border Grid.Row="4" Style="{StaticResource CardBorderStyle}">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="6" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+                <TextBlock Grid.Row="0" Text="آخر حركات المخزون (بيع / شراء / جرد)" FontWeight="Bold" FontSize="14.5" Foreground="{StaticResource PurplePrimaryBrush}" />
+                <DataGrid x:Name="TransactionsGrid" Grid.Row="2" IsReadOnly="True">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="التاريخ والوقت" Binding="{Binding CreatedAt, StringFormat=dd/MM/yyyy HH:mm, ConverterCulture=en-US}" Width="135" />
+                        <DataGridTextColumn Header="الصنف" Binding="{Binding ProductName}" Width="1.4*" />
+                        <DataGridTextColumn Header="العملية" Binding="{Binding TransactionTypeArabic, Mode=OneWay}" Width="95" />
+                        <DataGridTextColumn Header="التغير" Binding="{Binding QuantityChange, StringFormat=+0.##;-0.##;0, ConverterCulture=en-US}" Width="80" />
+                        <DataGridTextColumn Header="قبل" Binding="{Binding StockBefore, StringFormat=0.##, ConverterCulture=en-US}" Width="75" />
+                        <DataGridTextColumn Header="بعد" Binding="{Binding StockAfter, StringFormat=0.##, ConverterCulture=en-US}" Width="75" />
+                        <DataGridTextColumn Header="ملاحظات" Binding="{Binding Notes}" Width="1.5*" />
+                    </DataGrid.Columns>
+                </DataGrid>
+            </Grid>
+        </Border>
+
+        <!-- Add New Inventory Item Overlay -->
+        <Grid x:Name="AddInventoryOverlay" Grid.RowSpan="5" Background="#80000000" Visibility="Collapsed" Panel.ZIndex="99">
+            <Border Background="#FAF7FE" BorderBrush="{StaticResource PurplePrimaryBrush}" BorderThickness="2"
+                    CornerRadius="12" Width="430" HorizontalAlignment="Center" VerticalAlignment="Center" Padding="0">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="42" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+
+                    <Border Grid.Row="0" Background="{StaticResource PurpleHeaderGradient}" CornerRadius="9,9,0,0" Padding="14,0">
+                        <Grid>
+                            <TextBlock Text="إضافة مخزون جديد" Foreground="White" FontWeight="Bold" FontSize="14.5"
+                                       VerticalAlignment="Center" HorizontalAlignment="Right" />
+                            <Button Content="✕" Width="28" Height="24" HorizontalAlignment="Left" VerticalAlignment="Center"
+                                    Background="#D63344" Foreground="White" BorderThickness="0" FontWeight="Bold"
+                                    Click="CancelAddInventoryBtn_Click" />
+                        </Grid>
+                    </Border>
+
+                    <StackPanel Grid.Row="1" Margin="18">
+                        <TextBlock Text="اسم الصنف / المادة:" FontWeight="SemiBold" Margin="0,0,0,4" />
+                        <TextBox x:Name="NewStockNameBox" Margin="0,0,0,10" />
+
+                        <Grid Margin="0,0,0,10">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="10" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0">
+                                <TextBlock Text="التصنيف:" FontWeight="SemiBold" Margin="0,0,0,4" />
+                                <ComboBox x:Name="NewStockCategoryCombo" IsEditable="True" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="2">
+                                <TextBlock Text="الوحدة:" FontWeight="SemiBold" Margin="0,0,0,4" />
+                                <TextBox x:Name="NewStockUnitBox" Text="قطعة" />
+                            </StackPanel>
+                        </Grid>
+
+                        <Grid Margin="0,0,0,10">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="10" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0">
+                                <TextBlock Text="الكمية الابتدائية:" FontWeight="SemiBold" Margin="0,0,0,4" />
+                                <TextBox x:Name="NewStockQtyBox" Text="0" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="2">
+                                <TextBlock Text="حد التنبيه:" FontWeight="SemiBold" Margin="0,0,0,4" />
+                                <TextBox x:Name="NewStockReorderBox" Text="5" />
+                            </StackPanel>
+                        </Grid>
+
+                        <TextBlock Text="السعر:" FontWeight="SemiBold" Margin="0,0,0,4" />
+                        <TextBox x:Name="NewStockPriceBox" Text="0" Margin="0,0,0,14" />
+
+                        <UniformGrid Columns="2">
+                            <Button Content="حفظ المخزون" Style="{StaticResource PrimaryButtonStyle}" Height="40" Margin="4" Click="SaveNewInventoryBtn_Click" />
+                            <Button Content="إلغاء" Style="{StaticResource SecondaryButtonStyle}" Height="40" Margin="4" Click="CancelAddInventoryBtn_Click" />
+                        </UniformGrid>
+                    </StackPanel>
+                </Grid>
+            </Border>
+        </Grid>
+    </Grid>
+</UserControl>

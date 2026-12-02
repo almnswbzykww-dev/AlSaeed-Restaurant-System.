@@ -13,7 +13,7 @@ public partial class App : Application
     {
         base.OnStartup(e);
 
-        ConfigureEnglishDigitsArabicCulture();
+        ConfigureEnglishDigitsGregorianCulture();
 
         DispatcherUnhandledException += (_, args) =>
         {
@@ -121,14 +121,20 @@ public partial class App : Application
         }
     }
 
-    private static void ConfigureEnglishDigitsArabicCulture()
+    private static void ConfigureEnglishDigitsGregorianCulture()
     {
-        var culture = new CultureInfo("ar-SA");
+        var culture = (CultureInfo)new CultureInfo("en-GB", useUserOverride: false).Clone();
         culture.DateTimeFormat.Calendar = new GregorianCalendar();
+        culture.DateTimeFormat.ShortDatePattern = "dd/MM/yyyy";
+        culture.DateTimeFormat.LongDatePattern = "dd/MM/yyyy";
+        culture.DateTimeFormat.ShortTimePattern = "hh:mm tt";
+        culture.DateTimeFormat.LongTimePattern = "hh:mm:ss tt";
         culture.NumberFormat.DigitSubstitution = DigitShapes.None;
         culture.NumberFormat.NativeDigits = new[] { "0", "1", "2", "3", "4", "5", "6", "7", "8", "9" };
         culture.NumberFormat.NumberDecimalSeparator = ".";
         culture.NumberFormat.CurrencyDecimalSeparator = ".";
+        culture.NumberFormat.NumberGroupSeparator = ",";
+        culture.NumberFormat.CurrencyGroupSeparator = ",";
 
         CultureInfo.DefaultThreadCurrentCulture = culture;
         CultureInfo.DefaultThreadCurrentUICulture = culture;
@@ -137,6 +143,6 @@ public partial class App : Application
 
         FrameworkElement.LanguageProperty.OverrideMetadata(
             typeof(FrameworkElement),
-            new FrameworkPropertyMetadata(XmlLanguage.GetLanguage("en-US")));
+            new FrameworkPropertyMetadata(XmlLanguage.GetLanguage("en-GB")));
     }
 }

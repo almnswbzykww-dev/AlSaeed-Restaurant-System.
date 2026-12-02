@@ -53,22 +53,24 @@ public partial class UsersView : UserControl, IRefreshableView
         using var db = new AppDbContext();
         AuditGrid.ItemsSource = db.AuditLogs.AsNoTracking().OrderByDescending(a => a.CreatedAt).Take(100).ToList();
 
-        if (_editingUserId == 0)
+        if (users.Count > 0)
         {
-            var nextId = users.Count > 0 ? users.Max(u => u.UserId) + 1 : 1;
-            UserNumberBadgeText.Text = $"رقم المستخدم الجديد: {nextId}";
-            if (string.IsNullOrWhiteSpace(UsernameBox.Text))
-            {
-                UsernameBox.Text = nextId.ToString();
-            }
+            var selected = users.FirstOrDefault(u => u.UserId == _editingUserId) ?? users[0];
+            UsersGrid.SelectedItem = selected;
+            PopulateSelectedUser(selected);
+        }
+        else
+        {
+            _editingUserId = 0;
+            UserFormTitle.Text = "تعديل بيانات المستخدم";
+            UserNumberBadgeText.Text = "لا يوجد مستخدمون محددون";
+            UsernameBox.Clear();
+            DisplayNameBox.Clear();
         }
     }
 
-    private void RefreshBtn_Click(object sender, RoutedEventArgs e) => RefreshData();
-
-    private void UsersGrid_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    private void PopulateSelectedUser(User u)
     {
-        if (_isInitializing || !AppSession.IsAdmin || UsersGrid.SelectedItem is not User u) return;
         _editingUserId = u.UserId;
         UserFormTitle.Text = $"تعديل المستخدم: {u.Username}";
         UserNumberBadgeText.Text = $"رقم المستخدم: {u.UserId}";
@@ -81,23 +83,12 @@ public partial class UsersView : UserControl, IRefreshableView
         IsActiveCheck.IsChecked = u.IsActive;
     }
 
-    private void NewBtn_Click(object sender, RoutedEventArgs e)
-    {
-        if (!AppSession.IsAdmin) return;
-        _editingUserId = 0;
-        var users = _authService.GetAllUsers();
-        var nextId = users.Count > 0 ? users.Max(u => u.UserId) + 1 : 1;
+    private void RefreshBtn_Click(object sender, RoutedEventArgs e) => RefreshData();
 
-        UserFormTitle.Text = "إضافة مستخدم جديد";
-        UserNumberBadgeText.Text = $"رقم المستخدم الجديد: {nextId}";
-        UsernameBox.Text = nextId.ToString();
-        UsernameBox.IsReadOnly = false;
-        DisplayNameBox.Clear();
-        PasswordBox.Clear();
-        ConfirmPasswordBox.Clear();
-        RoleCombo.SelectedIndex = 0;
-        IsActiveCheck.IsChecked = true;
-        UsernameBox.Focus();
+    private void UsersGrid_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (_isInitializing || !AppSession.IsAdmin || UsersGrid.SelectedItem is not User u) return;
+        PopulateSelectedUser(u);
     }
 
     private void SaveBtn_Click(object sender, RoutedEventArgs e)
@@ -108,24 +99,17 @@ public partial class UsersView : UserControl, IRefreshableView
             return;
         }
 
+        if (_editingUserId <= 0)
+        {
+            ToastService.ShowInfo("اختر مستخدمًا من الجدول أولاً لتعديل بياناته.");
+            return;
+        }
+
         var role = RoleCombo.SelectedIndex == 1 ? UserRole.Admin : UserRole.Cashier;
         var password = PasswordBox.Password;
         var confirm = ConfirmPasswordBox.Password;
 
-        if (_editingUserId == 0)
-        {
-            if (string.IsNullOrWhiteSpace(password) || password.Length < 4)
-            {
-                ToastService.ShowWarning("يجب إدخال كلمة مرور لا تقل عن 4 أحرف أو أرقام.");
-                return;
-            }
-            if (password != confirm)
-            {
-                ToastService.ShowWarning("كلمة المرور وتأكيدها غير متطابقين.");
-                return;
-            }
-        }
-        else if (!string.IsNullOrEmpty(password) || !string.IsNullOrEmpty(confirm))
+        if (!string.IsNullOrEmpty(password) || !string.IsNullOrEmpty(confirm))
         {
             if (password.Length < 4)
             {
@@ -139,14 +123,11 @@ public partial class UsersView : UserControl, IRefreshableView
             }
         }
 
-        (bool Success, string Message) res = _editingUserId == 0
-            ? _authService.CreateUser(UsernameBox.Text, password, DisplayNameBox.Text, role)
-            : _authService.UpdateUser(_editingUserId, DisplayNameBox.Text, role, IsActiveCheck.IsChecked == true, password);
+        var res = _authService.UpdateUser(_editingUserId, DisplayNameBox.Text, role, IsActiveCheck.IsChecked == true, password);
 
         if (res.Success)
         {
             ToastService.ShowSuccess(res.Message);
-            NewBtn_Click(sender, e);
             LoadData();
         }
         else

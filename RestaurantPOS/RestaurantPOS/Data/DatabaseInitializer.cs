@@ -37,6 +37,7 @@ public static class DatabaseInitializer
 
         EnsureInvoicesOrderTypeColumn(db);
         EnsureSettingsMediaColumns(db);
+        EnsureDocumentSettingsColumns(db);
         EnsureFoodIconColumns(db);
         EnsureExpenseAndEmployeeColumns(db);
 
@@ -234,6 +235,23 @@ public static class DatabaseInitializer
         EnsureColumnExists(db, "InvoiceItems", "IconKey", "TEXT");
     }
 
+    private static void EnsureDocumentSettingsColumns(AppDbContext db)
+    {
+        EnsureColumnExists(db, "Settings", "DocumentTitle", "TEXT NOT NULL DEFAULT 'كشف حساب'");
+        EnsureColumnExists(db, "Settings", "DocumentClosingPhrase", "TEXT NOT NULL DEFAULT 'شكراً لاختياركم — مع أطيب التحيات'");
+        EnsureColumnExists(db, "Settings", "DocumentFooterText", "TEXT NOT NULL DEFAULT ''");
+        EnsureColumnExists(db, "Settings", "DocShowLogo", "INTEGER NOT NULL DEFAULT 1");
+        EnsureColumnExists(db, "Settings", "DocShowPhone", "INTEGER NOT NULL DEFAULT 1");
+        EnsureColumnExists(db, "Settings", "DocShowAddress", "INTEGER NOT NULL DEFAULT 1");
+        EnsureColumnExists(db, "Settings", "DocShowNotes", "INTEGER NOT NULL DEFAULT 1");
+        EnsureColumnExists(db, "Settings", "DocShowSignature", "INTEGER NOT NULL DEFAULT 1");
+        EnsureColumnExists(db, "Settings", "DocShowQrCode", "INTEGER NOT NULL DEFAULT 1");
+        EnsureColumnExists(db, "Settings", "DocShowDocumentNumber", "INTEGER NOT NULL DEFAULT 1");
+        EnsureColumnExists(db, "Settings", "DocShowDate", "INTEGER NOT NULL DEFAULT 1");
+        EnsureColumnExists(db, "Settings", "DocShowUsername", "INTEGER NOT NULL DEFAULT 1");
+        EnsureColumnExists(db, "Settings", "DocFieldPreferences", "TEXT");
+    }
+
     private static void EnsureExpenseAndEmployeeColumns(AppDbContext db)
     {
         EnsureColumnExists(db, "Expenses", "RecipientName", "TEXT NOT NULL DEFAULT ''");
@@ -243,6 +261,14 @@ public static class DatabaseInitializer
         EnsureColumnExists(db, "Expenses", "SubType", "TEXT NOT NULL DEFAULT ''");
         EnsureColumnExists(db, "Expenses", "LinkedEmpTxId", "INTEGER");
         EnsureColumnExists(db, "Expenses", "Status", "TEXT NOT NULL DEFAULT 'مكتمل'");
+        EnsureColumnExists(db, "Expenses", "VoucherKind", "TEXT NOT NULL DEFAULT 'سند صرف'");
+        EnsureColumnExists(db, "Expenses", "PropertyType", "TEXT NOT NULL DEFAULT ''");
+        EnsureColumnExists(db, "Expenses", "DueDateText", "TEXT NOT NULL DEFAULT ''");
+        EnsureColumnExists(db, "Expenses", "PreviousReading", "REAL");
+        EnsureColumnExists(db, "Expenses", "CurrentReading", "REAL");
+        EnsureColumnExists(db, "Expenses", "Consumption", "REAL");
+        EnsureColumnExists(db, "Expenses", "TotalDue", "REAL");
+        EnsureColumnExists(db, "Expenses", "RemainingAmount", "REAL");
 
         EnsureColumnExists(db, "EmployeeTransactions", "BillingMonth", "TEXT NOT NULL DEFAULT ''");
         EnsureColumnExists(db, "EmployeeTransactions", "PaymentMethod", "TEXT NOT NULL DEFAULT 'نقدي'");

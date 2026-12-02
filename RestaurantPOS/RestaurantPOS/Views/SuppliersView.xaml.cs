@@ -1,6 +1,7 @@
 using System.Windows;
 using System.Windows.Controls;
 using RestaurantPOS.Models;
+using RestaurantPOS.Printing;
 using RestaurantPOS.Services;
 using RestaurantPOS.ViewModels;
 
@@ -80,5 +81,24 @@ public partial class SuppliersView : UserControl, IRefreshableView
         {
             ToastService.ShowWarning(res.Message);
         }
+    }
+
+    private void PrintSupplierStatementBtn_Click(object sender, RoutedEventArgs e)
+    {
+        var target = SuppliersGrid.SelectedItem as Supplier;
+        if (target == null && _editingId > 0)
+            target = _service.GetSuppliers().FirstOrDefault(s => s.SupplierId == _editingId);
+
+        if (target == null)
+        {
+            ToastService.ShowWarning("يرجى اختيار مورد من الجدول أولاً لمعاينة وطباعة كشف حسابه.");
+            return;
+        }
+
+        var purchases = _service.GetSupplierPurchases(target.SupplierId);
+        WindowGuard.ShowSingleModal(Window.GetWindow(this), () => new LargeDocumentPreviewWindow(
+            $"كشف حساب المورد — {target.Name}",
+            $"كشف حساب المورد {target.Name}",
+            () => DocumentTemplateService.BuildA4Document(DocumentTemplateService.CreateSupplierStatementRequest(target, purchases))));
     }
 }

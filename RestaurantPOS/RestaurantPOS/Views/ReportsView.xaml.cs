@@ -21,9 +21,11 @@ public partial class ReportsView : UserControl, IRefreshableView
     private ReportResult _currentReport = new();
     private DateTime _lastFromDate = DateTime.Today.AddDays(-30);
     private DateTime _lastToDate = DateTime.Today;
+    private bool _isInitializing = true;
 
     public ReportsView()
     {
+        _isInitializing = true;
         InitializeComponent();
         ReportsListBox.ItemsSource = new List<KeyValuePair<string, string>>
         {
@@ -41,6 +43,7 @@ public partial class ReportsView : UserControl, IRefreshableView
 
         FromDatePicker.SelectedDate = DateTime.Today.AddDays(-30);
         ToDatePicker.SelectedDate = DateTime.Today;
+        _isInitializing = false;
         RefreshData();
     }
 
@@ -48,56 +51,156 @@ public partial class ReportsView : UserControl, IRefreshableView
 
     private void ReportsListBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {
-        if (IsLoaded) RunReport();
+        if (!_isInitializing && IsLoaded) RunReport();
     }
 
     private void RunReportBtn_Click(object sender, RoutedEventArgs e) => RunReport();
 
     private void RunReport()
     {
-        var key = ReportsListBox.SelectedValue?.ToString() ?? "DailySales";
-        var from = FromDatePicker.SelectedDate ?? DateTime.Today.AddDays(-30);
-        var to = ToDatePicker.SelectedDate ?? DateTime.Today;
-        _lastFromDate = from;
-        _lastToDate = to;
+        if (_isInitializing) return;
 
-        _currentReport = _reportService.BuildReport(key, from, to);
-        ReportTitleText.Text = _currentReport.Title;
-        SummaryText.Text = _currentReport.SummaryLine;
-
-        ReportGrid.Columns.Clear();
-        var bindings = new[] { "Col1", "Col2", "Col3", "Col4", "Col5", "Col6" };
-        for (int i = 0; i < _currentReport.Headers.Count && i < bindings.Length; i++)
+        try
         {
-            ReportGrid.Columns.Add(new DataGridTextColumn
+            var key = ReportsListBox.SelectedValue?.ToString() ?? "DailySales";
+            var from = (FromDatePicker.SelectedDate ?? DateTime.Today.AddDays(-30)).Date;
+            var to = (ToDatePicker.SelectedDate ?? DateTime.Today).Date;
+            if (from > to)
+                (from, to) = (to, from);
+            _lastFromDate = from;
+            _lastToDate = to;
+
+            _currentReport = _reportService.BuildReport(key, from, to);
+            ReportTitleText.Text = _currentReport.Title;
+            SummaryText.Text = _currentReport.SummaryLine;
+
+            ReportGrid.Columns.Clear();
+            var bindings = new[] { "Col1", "Col2", "Col3", "Col4", "Col5", "Col6" };
+            for (int i = 0; i < _currentReport.Headers.Count && i < bindings.Length; i++)
             {
-                Header = _currentReport.Headers[i],
-                Binding = new Binding(bindings[i]),
-                Width = new DataGridLength(1, DataGridLengthUnitType.Star)
-            });
+                ReportGrid.Columns.Add(new DataGridTextColumn
+                {
+                    Header = _currentReport.Headers[i],
+                    Binding = new Binding(bindings[i]) { Mode = BindingMode.OneWay },
+                    Width = new DataGridLength(1, DataGridLengthUnitType.Star)
+                });
+            }
+            ReportGrid.ItemsSource = _currentReport.Rows;
+
+            var chartPoints = BuildChartPoints(key, _currentReport);
+            ReportChart.SetData($"ملخص بياني: {_currentReport.Title}", chartPoints);
         }
-        ReportGrid.ItemsSource = _currentReport.Rows;
+        catch (Exception ex)
+        {
+            AppLogger.LogError("ReportsView.RunReport", ex);
+            ToastService.ShowError($"تعذر تحميل التقرير: {ex.Message}");
+        }
+    }
 
-        var chartPoints = _currentReport.Rows
-            .Take(7)
-            .Select(r =>
-            {
-                var numericStr = new[] { r.Col6, r.Col5, r.Col3, r.Col2 }
-                    .FirstOrDefault(v => decimal.TryParse(v?.Replace(",", ""), NumberStyles.Any, Inv, out _));
-                decimal.TryParse(numericStr?.Replace(",", ""), NumberStyles.Any, Inv, out var val);
-                return new ChartBarPoint { Label = string.IsNullOrWhiteSpace(r.Col2) ? r.Col1 : r.Col1, Value = Math.Max(0, val) };
-            })
-            .ToList();
+    private static decimal ParseChartValue(string? raw)
+    {
+        if (string.IsNullOrWhiteSpace(raw)) return 0m;
+        var clean = raw.Replace(",", "").Replace("%", "").Trim();
+        return decimal.TryParse(clean, NumberStyles.Any, Inv, out var val)
+            ? Math.Max(0m, val)
+            : 0m;
+    }
 
-        ReportChart.SetData($"ملخص بياني: {_currentReport.Title}", chartPoints);
+    private static List<ChartBarPoint> BuildChartPoints(string reportKey, ReportResult report)
+    {
+        if (report.Rows == null || report.Rows.Count == 0)
+            return new List<ChartBarPoint>();
+
+        return reportKey switch
+        {
+            "DailySales" or "MonthlySales" => report.Rows
+                .Take(7)
+                .Reverse()
+                .Select(r => new ChartBarPoint { Label = r.Col1, Value = ParseChartValue(r.Col6) })
+                .ToList(),
+
+            "CashierSales" => report.Rows
+                .Take(7)
+                .Select(r => new ChartBarPoint { Label = r.Col1, Value = ParseChartValue(r.Col6) })
+                .ToList(),
+
+            "TopProducts" => report.Rows
+                .Take(7)
+                .Select(r => new ChartBarPoint
+                {
+                    Label = string.IsNullOrWhiteSpace(r.Col2) ? r.Col1 : r.Col2,
+                    Value = ParseChartValue(r.Col6)
+                })
+                .ToList(),
+
+            "Expenses" => report.Rows
+                .GroupBy(r => string.IsNullOrWhiteSpace(r.Col2) ? "أخرى" : r.Col2)
+                .Select(g => new ChartBarPoint
+                {
+                    Label = g.Key,
+                    Value = g.Sum(r => ParseChartValue(r.Col5))
+                })
+                .OrderByDescending(p => p.Value)
+                .Take(7)
+                .ToList(),
+
+            "Profits" => report.Rows
+                .Take(7)
+                .Select(r => new ChartBarPoint
+                {
+                    Label = r.Col1 switch
+                    {
+                        "إجمالي صافي المبيعات" => "المبيعات",
+                        "إجمالي المصروفات التشغيلية" => "المصروفات",
+                        "إجمالي المشتريات" => "المشتريات",
+                        "صافي الدخل (المبيعات - المصروفات)" => "صافي الدخل",
+                        "صافي التدفق بعد المشتريات" => "الصافي النهائي",
+                        _ => r.Col1
+                    },
+                    Value = ParseChartValue(r.Col5)
+                })
+                .ToList(),
+
+            "PaymentMethods" => report.Rows
+                .Take(7)
+                .Select(r => new ChartBarPoint { Label = r.Col1, Value = ParseChartValue(r.Col3) })
+                .ToList(),
+
+            "Inventory" => report.Rows
+                .Take(7)
+                .Select(r => new ChartBarPoint
+                {
+                    Label = string.IsNullOrWhiteSpace(r.Col2) ? r.Col1 : r.Col2,
+                    Value = ParseChartValue(r.Col5)
+                })
+                .ToList(),
+
+            "Invoices" => report.Rows
+                .Take(7)
+                .Select(r => new ChartBarPoint { Label = r.Col1, Value = ParseChartValue(r.Col6) })
+                .ToList(),
+
+            _ => report.Rows
+                .Take(7)
+                .Select(r => new ChartBarPoint { Label = r.Col1, Value = ParseChartValue(r.Col6) })
+                .ToList()
+        };
+    }
+
+    private static string SanitizeFileName(string name)
+    {
+        var invalid = System.IO.Path.GetInvalidFileNameChars();
+        var cleaned = new string((name ?? "Report").Select(ch => invalid.Contains(ch) ? '_' : ch).ToArray()).Trim();
+        return string.IsNullOrWhiteSpace(cleaned) ? "Report" : cleaned;
     }
 
     private void ExportExcelBtn_Click(object sender, RoutedEventArgs e)
     {
+        if (_currentReport.Headers.Count == 0) RunReport();
         var dlg = new SaveFileDialog
         {
             Filter = "Excel Workbook (*.xlsx)|*.xlsx",
-            FileName = $"{_currentReport.Title}_{DateTime.Now.ToString("yyyyMMdd", Inv)}.xlsx"
+            FileName = $"{SanitizeFileName(_currentReport.Title)}_{DateTime.Now.ToString("yyyyMMdd", Inv)}.xlsx"
         };
         if (dlg.ShowDialog() != true) return;
 
@@ -108,10 +211,11 @@ public partial class ReportsView : UserControl, IRefreshableView
 
     private void ExportPdfBtn_Click(object sender, RoutedEventArgs e)
     {
+        if (_currentReport.Headers.Count == 0) RunReport();
         var dlg = new SaveFileDialog
         {
             Filter = "PDF Document (*.pdf)|*.pdf",
-            FileName = $"{_currentReport.Title}_{DateTime.Now.ToString("yyyyMMdd", Inv)}.pdf"
+            FileName = $"{SanitizeFileName(_currentReport.Title)}_{DateTime.Now.ToString("yyyyMMdd", Inv)}.pdf"
         };
         if (dlg.ShowDialog() != true) return;
 
@@ -122,61 +226,25 @@ public partial class ReportsView : UserControl, IRefreshableView
 
     private void PrintReportBtn_Click(object sender, RoutedEventArgs e)
     {
+        if (_currentReport.Headers.Count == 0) RunReport();
+        var periodText = $"من {_lastFromDate.ToString("yyyy/MM/dd", Inv)} إلى {_lastToDate.ToString("yyyy/MM/dd", Inv)}";
+        var rowCells = _currentReport.Rows.Select(r =>
+        {
+            var vals = new[] { r.Col1, r.Col2, r.Col3, r.Col4, r.Col5, r.Col6 };
+            return vals.Take(_currentReport.Headers.Count).ToList();
+        }).ToList();
+
+        var req = DocumentTemplateService.CreateGeneralReportRequest(
+            _currentReport.Title,
+            _currentReport.Headers.ToList(),
+            rowCells,
+            _currentReport.SummaryLine,
+            periodText,
+            $"RPT-{DateTime.Now:yyyyMMddHHmm}");
+
         WindowGuard.ShowSingleModal(Window.GetWindow(this), () => new LargeDocumentPreviewWindow(
             $"طباعة تقرير: {_currentReport.Title}",
             _currentReport.Title,
-            () =>
-            {
-                var doc = LargeVoucherPrintService.CreateA4BaseDocument();
-                var periodText = $"الفترة الزمنية: من {_lastFromDate.ToString("dd/MM/yyyy", Inv)} إلى {_lastToDate.ToString("dd/MM/yyyy", Inv)}";
-                LargeVoucherPrintService.AddRestaurantA4Header(doc, _currentReport.Title, $"عدد السجلات: {_currentReport.Rows.Count.ToString(Inv)}", periodText);
-
-                var borderBrush = new SolidColorBrush(Color.FromRgb(199, 185, 220));
-                var altRowBg = new SolidColorBrush(Color.FromRgb(250, 247, 254));
-                var purpleDark = new SolidColorBrush(Color.FromRgb(70, 29, 107));
-
-                var table = new Table { CellSpacing = 0, BorderBrush = borderBrush, BorderThickness = new Thickness(1) };
-                for (int i = 0; i < _currentReport.Headers.Count; i++)
-                    table.Columns.Add(new TableColumn());
-
-                var headerGroup = new TableRowGroup();
-                var hRow = new TableRow { Background = new SolidColorBrush(Color.FromRgb(91, 44, 131)) };
-                foreach (var h in _currentReport.Headers)
-                    hRow.Cells.Add(new TableCell(new Paragraph(new Run(h)) { Foreground = Brushes.White, FontWeight = FontWeights.Bold, Margin = new Thickness(6, 8, 6, 8), TextAlignment = TextAlignment.Center }));
-                headerGroup.Rows.Add(hRow);
-                table.RowGroups.Add(headerGroup);
-
-                var bodyGroup = new TableRowGroup();
-                for (int rowIdx = 0; rowIdx < _currentReport.Rows.Count; rowIdx++)
-                {
-                    var r = _currentReport.Rows[rowIdx];
-                    var row = new TableRow { Background = rowIdx % 2 == 0 ? Brushes.White : altRowBg };
-                    var vals = new[] { r.Col1, r.Col2, r.Col3, r.Col4, r.Col5, r.Col6 };
-                    for (int c = 0; c < _currentReport.Headers.Count && c < vals.Length; c++)
-                    {
-                        row.Cells.Add(new TableCell(new Paragraph(new Run(vals[c])) { Margin = new Thickness(5, 6, 5, 6), TextAlignment = TextAlignment.Center })
-                        {
-                            BorderBrush = borderBrush,
-                            BorderThickness = new Thickness(0, 0, 0.5, 0.6)
-                        });
-                    }
-                    bodyGroup.Rows.Add(row);
-                }
-                table.RowGroups.Add(bodyGroup);
-                doc.Blocks.Add(table);
-                doc.Blocks.Add(new Paragraph(new Run(_currentReport.SummaryLine))
-                {
-                    FontSize = 14,
-                    FontWeight = FontWeights.Black,
-                    Foreground = purpleDark,
-                    TextAlignment = TextAlignment.Center,
-                    Background = new SolidColorBrush(Color.FromRgb(243, 236, 249)),
-                    Padding = new Thickness(10),
-                    Margin = new Thickness(0, 14, 0, 0)
-                });
-                LargeVoucherPrintService.AddRestaurantA4Signatures(doc, "توقيع المعد / المسؤول", "توقيع الإدارة / المدير");
-                LargeVoucherPrintService.AddRestaurantA4Footer(doc);
-                return doc;
-            }));
+            () => DocumentTemplateService.BuildA4Document(req)));
     }
 }

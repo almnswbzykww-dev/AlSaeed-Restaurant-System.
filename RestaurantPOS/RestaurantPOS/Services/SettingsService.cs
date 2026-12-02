@@ -49,6 +49,22 @@ public class SettingsService
             {
                 entity.CashierPermissions = updated.CashierPermissions;
             }
+            entity.DocumentTitle = string.IsNullOrWhiteSpace(updated.DocumentTitle) ? "كشف حساب" : updated.DocumentTitle.Trim();
+            entity.DocumentClosingPhrase = updated.DocumentClosingPhrase?.Trim() ?? string.Empty;
+            entity.DocumentFooterText = updated.DocumentFooterText?.Trim() ?? string.Empty;
+            entity.DocShowLogo = updated.DocShowLogo;
+            entity.DocShowPhone = updated.DocShowPhone;
+            entity.DocShowAddress = updated.DocShowAddress;
+            entity.DocShowNotes = updated.DocShowNotes;
+            entity.DocShowSignature = updated.DocShowSignature;
+            entity.DocShowQrCode = updated.DocShowQrCode;
+            entity.DocShowDocumentNumber = updated.DocShowDocumentNumber;
+            entity.DocShowDate = updated.DocShowDate;
+            entity.DocShowUsername = updated.DocShowUsername;
+            if (updated.DocFieldPreferences != null)
+            {
+                entity.DocFieldPreferences = updated.DocFieldPreferences;
+            }
         }
 
         db.SaveChanges();

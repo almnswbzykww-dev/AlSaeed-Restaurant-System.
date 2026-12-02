@@ -111,7 +111,7 @@
                                               Width="15" Height="15" Stretch="Uniform" Margin="0,0,7,0" VerticalAlignment="Center" />
                                         <StackPanel>
                                             <TextBlock Text="التاريخ" FontSize="10.5" FontWeight="Bold" Foreground="{StaticResource PurpleDarkBrush}" HorizontalAlignment="Center" />
-                                            <TextBlock x:Name="BannerDateText" Text="2026-11-24" FontSize="12" FontWeight="Bold" Foreground="{StaticResource TextDarkBrush}" />
+                                            <TextBlock x:Name="BannerDateText" Text="01/12/2026" FlowDirection="LeftToRight" FontSize="12" FontWeight="Bold" Foreground="{StaticResource TextDarkBrush}" />
                                         </StackPanel>
                                     </StackPanel>
                                 </Border>
@@ -124,7 +124,7 @@
                                               Width="15" Height="15" Stretch="Uniform" Margin="0,0,7,0" VerticalAlignment="Center" />
                                         <StackPanel>
                                             <TextBlock Text="الوقت" FontSize="10.5" FontWeight="Bold" Foreground="{StaticResource PurpleDarkBrush}" HorizontalAlignment="Center" />
-                                            <TextBlock x:Name="BannerTimeText" Text="00:00:00" FontSize="12" FontWeight="Bold" Foreground="{StaticResource TextDarkBrush}" />
+                                            <TextBlock x:Name="BannerTimeText" Text="12:00:00 صباحًا" FontSize="12" FontWeight="Bold" Foreground="{StaticResource TextDarkBrush}" />
                                         </StackPanel>
                                     </StackPanel>
                                 </Border>
@@ -351,7 +351,7 @@
                             CornerRadius="11" Padding="12,3">
                         <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                             <Ellipse Width="6" Height="6" Fill="#F2C94C" Margin="0,0,7,0" VerticalAlignment="Center" />
-                            <TextBlock x:Name="FooterBrandingText" Text="برمجة وتصميم المهندس / زكريا"
+                            <TextBlock x:Name="FooterBrandingText" Text="برمجة وتطوير المهندس/ زكريا العزعزي"
                                        Foreground="#FFF8DB" FontSize="12" FontWeight="Bold" VerticalAlignment="Center" />
                         </StackPanel>
                     </Border>

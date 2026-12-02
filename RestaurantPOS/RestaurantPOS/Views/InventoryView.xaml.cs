@@ -1,6 +1,7 @@
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
+using RestaurantPOS.Controls;
 using RestaurantPOS.Models;
 using RestaurantPOS.Services;
 using RestaurantPOS.ViewModels;

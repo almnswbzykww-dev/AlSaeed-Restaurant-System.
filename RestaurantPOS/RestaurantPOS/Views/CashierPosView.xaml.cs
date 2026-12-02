@@ -588,14 +588,14 @@ public partial class CashierPosView : UserControl, IRefreshableView
             HostMainWindow.ActiveCustomerName = inv.CustomerName;
 
         _isUpdatingTotals = true;
-        InvoiceDiscountBox.Text = inv.DiscountAmount.ToString("0.##");
+        InvoiceDiscountBox.Text = inv.DiscountAmount.ToString("0.##", CultureInfo.InvariantCulture);
         SetPaymentMethod(inv.PaymentMethod);
-        PaidAmountBox.Text = inv.PaidAmount.ToString("0.##");
+        PaidAmountBox.Text = inv.PaidAmount.ToString("0.##", CultureInfo.InvariantCulture);
         _isUpdatingTotals = false;
 
-        SubTotalText.Text = $"{inv.SubTotal:0.##}";
-        TaxText.Text = $"{inv.TaxAmount:0.##}";
-        NetTotalText.Text = $"{inv.NetTotal:0.##}";
-        RemainingOrChangeText.Text = inv.RemainingAmount > 0 ? $"{inv.RemainingAmount:0.##}" : $"{inv.ChangeAmount:0.##}";
+        SubTotalText.Text = inv.SubTotal.ToString("0.##", CultureInfo.InvariantCulture);
+        TaxText.Text = inv.TaxAmount.ToString("0.##", CultureInfo.InvariantCulture);
+        NetTotalText.Text = inv.NetTotal.ToString("0.##", CultureInfo.InvariantCulture);
+        RemainingOrChangeText.Text = (inv.RemainingAmount > 0 ? inv.RemainingAmount : inv.ChangeAmount).ToString("0.##", CultureInfo.InvariantCulture);
     }
 }

@@ -26,7 +26,7 @@ public class ReportService
         if (cashierUserId.HasValue)
             expQ = expQ.Where(e => e.UserId == cashierUserId.Value);
 
-        var expenses = expQ.Sum(e => e.Amount);
+        var expenses = expQ.Select(e => e.Amount).AsEnumerable().Sum();
 
         return new DailySalesSummary
         {
@@ -46,7 +46,10 @@ public class ReportService
     {
         using var db = new AppDbContext();
         var start = fromDate.Date;
-        var end = toDate.Date.AddDays(1);
+        var toDay = toDate.Date;
+        if (start > toDay)
+            (start, toDay) = (toDay, start);
+        var end = toDay.AddDays(1);
 
         return reportKey switch
         {
@@ -207,13 +210,19 @@ public class ReportService
     {
         var sales = db.Invoices.AsNoTracking()
             .Where(i => i.InvoiceDate >= start && i.InvoiceDate < end && i.Status == InvoiceStatus.Completed)
-            .Sum(i => i.NetTotal);
+            .Select(i => i.NetTotal)
+            .AsEnumerable()
+            .Sum();
         var expenses = db.Expenses.AsNoTracking()
             .Where(e => e.ExpenseDate >= start && e.ExpenseDate < end)
-            .Sum(e => e.Amount);
+            .Select(e => e.Amount)
+            .AsEnumerable()
+            .Sum();
         var purchases = db.Purchases.AsNoTracking()
             .Where(p => p.PurchaseDate >= start && p.PurchaseDate < end)
-            .Sum(p => p.TotalAmount);
+            .Select(p => p.TotalAmount)
+            .AsEnumerable()
+            .Sum();
 
         var netProfitAfterExpenses = sales - expenses;
         var netCashFlow = sales - expenses - purchases;
@@ -271,7 +280,7 @@ public class ReportService
 
     private static ReportResult BuildInventoryReport(AppDbContext db)
     {
-        var products = db.Products.Include(p => p.Category).AsNoTracking().OrderBy(p => p.CurrentStock).ToList();
+        var products = db.Products.Include(p => p.Category).AsNoTracking().AsEnumerable().OrderBy(p => p.CurrentStock).ToList();
         var rows = products.Select(p => new ReportRow
         {
             Col1 = p.Code,

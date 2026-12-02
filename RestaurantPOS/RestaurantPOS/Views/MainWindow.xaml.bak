@@ -1,0 +1,362 @@
+<Window x:Class="RestaurantPOS.Views.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:controls="clr-namespace:RestaurantPOS.Controls"
+        Title="مطعم السعيد - نظام الكاشير وإدارة المطعم"
+        Icon="pack://application:,,,/Assets/app_icon.ico"
+        Width="1366" Height="820"
+        MinWidth="1180" MinHeight="700"
+        WindowStartupLocation="CenterScreen"
+        WindowState="Maximized"
+        WindowStyle="None"
+        ResizeMode="CanResize"
+        Background="#F4F1F8"
+        FlowDirection="RightToLeft">
+    <WindowChrome.WindowChrome>
+        <WindowChrome CaptionHeight="0" CornerRadius="10" GlassFrameThickness="0" ResizeBorderThickness="5" UseAeroCaptionButtons="False" />
+    </WindowChrome.WindowChrome>
+    <Border x:Name="RootFrameBorder" Style="{StaticResource AppFrameBorderStyle}" ClipToBounds="True">
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="38" />
+                <RowDefinition Height="132" />
+                <RowDefinition Height="*" />
+                <RowDefinition Height="30" />
+            </Grid.RowDefinitions>
+
+            <!-- Row 0: Custom Purple Gradient Window Titlebar -->
+            <Border Grid.Row="0" Background="{StaticResource PurpleHeaderGradient}" Padding="14,0" MouseLeftButtonDown="TitleBar_MouseDown">
+                <Grid>
+                    <!-- Visual Left (RTL End): Active Page Icon + Title -->
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center" HorizontalAlignment="Left">
+                        <Path Data="{StaticResource IconProducts}" Fill="White" Width="16" Height="16" Stretch="Uniform" Margin="0,0,8,0" />
+                        <TextBlock x:Name="WindowTitleText" Text="الفواتير"
+                                   Foreground="White" FontWeight="Bold" FontSize="14.5" VerticalAlignment="Center" />
+                    </StackPanel>
+
+                    <!-- Visual Right (RTL Start): Window Chrome + Shift Quick Pill -->
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                        <Button Style="{StaticResource ChromeCloseButtonStyle}" Content="✕" Margin="0,0,5,0" Click="CloseAppBtn_Click" />
+                        <Button x:Name="MaximizeBtn" Style="{StaticResource ChromeUtilityButtonStyle}" Content="❐" Margin="0,0,5,0" Click="MaximizeBtn_Click" ToolTip="تكبير / استعادة" />
+                        <Button Style="{StaticResource ChromeUtilityButtonStyle}" Content="—" Margin="0,0,12,0" Click="MinimizeBtn_Click" />
+                        <Button x:Name="HeaderShiftBtn" Content="الوردية: مفتوحة"
+                                Background="#2DFFFFFF" Foreground="White"
+                                FontWeight="Bold" FontSize="11.5" Padding="10,3"
+                                BorderThickness="0" Cursor="Hand" Click="HeaderShiftBtn_Click" />
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <!-- Row 1: Full-Width Top Restaurant Banner (Arched Left Photo + Center Brand + Right Logo + 4 Info Cards) -->
+            <Border Grid.Row="1" BorderBrush="{StaticResource BorderBrushMain}" BorderThickness="0,0,0,1.2" ClipToBounds="True">
+                <Border.Background>
+                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                        <GradientStop Color="#EDE5F7" Offset="0" />
+                        <GradientStop Color="#F8F5FC" Offset="0.55" />
+                        <GradientStop Color="#EBE1F7" Offset="1" />
+                    </LinearGradientBrush>
+                </Border.Background>
+                <Grid>
+                    <!-- Arched Restaurant Photo on Visual Left -->
+                    <Border HorizontalAlignment="Left" Width="430" CornerRadius="0,0,140,0" ClipToBounds="True"
+                            BorderBrush="#C9B6E4" BorderThickness="0,0,2,0">
+                        <Grid>
+                            <Image x:Name="HeaderHeroImage" Stretch="UniformToFill" />
+                            <Border>
+                                <Border.Background>
+                                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                        <GradientStop Color="#220E3822" Offset="0" />
+                                        <GradientStop Color="#44572680" Offset="1" />
+                                    </LinearGradientBrush>
+                                </Border.Background>
+                            </Border>
+                        </Grid>
+                    </Border>
+
+                    <!-- Right Logo + Center Title + Docked Info Strip -->
+                    <Grid Margin="18,8,18,8">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="*" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+
+                        <!-- Top Brand Row -->
+                        <Grid Grid.Row="0">
+                            <!-- Right (RTL Start): Circular Restaurant Logo -->
+                            <Border HorizontalAlignment="Right" VerticalAlignment="Center" Width="62" Height="62"
+                                    CornerRadius="31" BorderBrush="{StaticResource PurplePrimaryBrush}" BorderThickness="2"
+                                    Background="White" ClipToBounds="True">
+                                <Image x:Name="HeaderLogoImage" Stretch="UniformToFill" />
+                            </Border>
+
+                            <!-- Center Title + Subtitle Pill -->
+                            <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
+                                <TextBlock x:Name="BannerRestaurantNameText" Text="مطعم السعيد" FontSize="25" FontWeight="Bold"
+                                           Foreground="{StaticResource PurpleDarkBrush}" HorizontalAlignment="Center" />
+                                <Border Style="{StaticResource PurplePillBadgeStyle}" Padding="24,3" Margin="0,2,0,0">
+                                    <TextBlock x:Name="BannerSubtitleText" Text="نظام الكاشير وإدارة المطعم"
+                                               Foreground="White" FontSize="12" FontWeight="Bold" />
+                                </Border>
+                            </StackPanel>
+                        </Grid>
+
+                        <!-- Bottom Docked 4 Info Cards (Date | Time | Cashier | Customer Name) -->
+                        <Grid Grid.Row="1" HorizontalAlignment="Right" Margin="0,4,0,0">
+                            <StackPanel Orientation="Horizontal">
+                                <!-- Date Card -->
+                                <Border Background="#F7F3FC" BorderBrush="#C7B9DC" BorderThickness="1" CornerRadius="7"
+                                        Padding="10,4" Margin="0,0,8,0" Effect="{StaticResource SubtleShadow}">
+                                    <StackPanel Orientation="Horizontal">
+                                        <Path Data="{StaticResource IconCalendar}" Fill="{StaticResource PurpleDarkBrush}"
+                                              Width="15" Height="15" Stretch="Uniform" Margin="0,0,7,0" VerticalAlignment="Center" />
+                                        <StackPanel>
+                                            <TextBlock Text="التاريخ" FontSize="10.5" FontWeight="Bold" Foreground="{StaticResource PurpleDarkBrush}" HorizontalAlignment="Center" />
+                                            <TextBlock x:Name="BannerDateText" Text="2026-11-24" FontSize="12" FontWeight="Bold" Foreground="{StaticResource TextDarkBrush}" />
+                                        </StackPanel>
+                                    </StackPanel>
+                                </Border>
+
+                                <!-- Time Card -->
+                                <Border Background="#F7F3FC" BorderBrush="#C7B9DC" BorderThickness="1" CornerRadius="7"
+                                        Padding="10,4" Margin="0,0,8,0" Effect="{StaticResource SubtleShadow}">
+                                    <StackPanel Orientation="Horizontal">
+                                        <Path Data="{StaticResource IconShifts}" Fill="{StaticResource PurpleDarkBrush}"
+                                              Width="15" Height="15" Stretch="Uniform" Margin="0,0,7,0" VerticalAlignment="Center" />
+                                        <StackPanel>
+                                            <TextBlock Text="الوقت" FontSize="10.5" FontWeight="Bold" Foreground="{StaticResource PurpleDarkBrush}" HorizontalAlignment="Center" />
+                                            <TextBlock x:Name="BannerTimeText" Text="00:00:00" FontSize="12" FontWeight="Bold" Foreground="{StaticResource TextDarkBrush}" />
+                                        </StackPanel>
+                                    </StackPanel>
+                                </Border>
+
+                                <!-- Cashier Card -->
+                                <Border Background="#F7F3FC" BorderBrush="#C7B9DC" BorderThickness="1" CornerRadius="7"
+                                        Padding="10,4" Margin="0,0,8,0" Effect="{StaticResource SubtleShadow}">
+                                    <StackPanel Orientation="Horizontal">
+                                        <Path Data="{StaticResource IconUsers}" Fill="{StaticResource PurpleDarkBrush}"
+                                              Width="15" Height="15" Stretch="Uniform" Margin="0,0,7,0" VerticalAlignment="Center" />
+                                        <StackPanel>
+                                            <TextBlock Text="الكاشير" FontSize="10.5" FontWeight="Bold" Foreground="{StaticResource PurpleDarkBrush}" HorizontalAlignment="Center" />
+                                            <TextBlock x:Name="BannerCashierText" Text="-" FontSize="12" FontWeight="Bold" Foreground="{StaticResource TextDarkBrush}" HorizontalAlignment="Center" />
+                                        </StackPanel>
+                                    </StackPanel>
+                                </Border>
+
+                                <!-- Customer Name Input Card (Shown on Invoices / POS screen) -->
+                                <Border x:Name="BannerCustomerCard" Background="#F7F3FC" BorderBrush="#C7B9DC" BorderThickness="1"
+                                        CornerRadius="7" Padding="10,4" Margin="0,0,8,0" Effect="{StaticResource SubtleShadow}">
+                                    <StackPanel Orientation="Horizontal">
+                                        <Path Data="{StaticResource IconUsers}" Fill="{StaticResource PurpleDarkBrush}"
+                                              Width="15" Height="15" Stretch="Uniform" Margin="0,0,7,0" VerticalAlignment="Center" />
+                                        <TextBlock Text="اسم الزبون :" FontSize="12" FontWeight="Bold" Foreground="{StaticResource PurpleDarkBrush}"
+                                                   VerticalAlignment="Center" Margin="0,0,8,0" />
+                                        <Border Background="White" BorderBrush="#C7B9DC" BorderThickness="1" CornerRadius="5" Padding="4,1">
+                                            <StackPanel Orientation="Horizontal">
+                                                <TextBox x:Name="BannerCustomerBox" Width="135" BorderThickness="0" Background="Transparent"
+                                                         FontWeight="Bold" FontSize="12" VerticalContentAlignment="Center" MinHeight="24"
+                                                         ToolTip="اختياري - يكتب يدوياً فقط" />
+                                                <Button Content="✕" Width="20" Height="20" Background="Transparent" BorderThickness="0"
+                                                        Foreground="{StaticResource TextMutedBrush}" FontWeight="Bold" Cursor="Hand"
+                                                        Click="ClearCustomerBtn_Click" ToolTip="مسح اسم الزبون" />
+                                            </StackPanel>
+                                        </Border>
+                                    </StackPanel>
+                                </Border>
+
+                                <!-- Small Page Refresh Button next to Customer Name -->
+                                <Button x:Name="RefreshPageBtn" Style="{StaticResource SecondaryButtonStyle}"
+                                        Padding="8,4" MinHeight="32" VerticalAlignment="Center"
+                                        ToolTip="تحديث الصفحة والبيانات" Click="RefreshPageBtn_Click">
+                                    <StackPanel Orientation="Horizontal">
+                                        <Path Data="{StaticResource IconRefresh}" Fill="{StaticResource PurpleDarkBrush}"
+                                              Width="13" Height="13" Stretch="Uniform" Margin="0,0,4,0" VerticalAlignment="Center" />
+                                        <TextBlock Text="تحديث" FontSize="11.5" FontWeight="Bold" VerticalAlignment="Center" />
+                                    </StackPanel>
+                                </Button>
+                            </StackPanel>
+                        </Grid>
+                    </Grid>
+                </Grid>
+            </Border>
+
+            <!-- Row 2: Main Body (RTL Right = Active Workspace | Visual Left = Control Panel Sidebar) -->
+            <Grid Grid.Row="2">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="210" />
+                </Grid.ColumnDefinitions>
+
+                <!-- Column 0 (RTL Right): Active Screen Workspace + Floating Toast Overlay -->
+                <Grid Grid.Column="0">
+                    <ContentControl x:Name="MainContentHost" />
+                    <controls:ToastBanner VerticalAlignment="Top" HorizontalAlignment="Center" IsHitTestVisible="False" />
+                </Grid>
+
+                <!-- Column 1 (Visual Left Side): Control Panel Sidebar (لوحة التحكم - Pinned on the Side) -->
+                <Border Grid.Column="1" BorderBrush="{StaticResource BorderBrushMain}" BorderThickness="1.2,0,0,0">
+                    <Border.Background>
+                        <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                            <GradientStop Color="#FAF7FE" Offset="0" />
+                            <GradientStop Color="#EAE0F6" Offset="1" />
+                        </LinearGradientBrush>
+                    </Border.Background>
+                    <Grid Margin="10,10">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="*" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+
+                        <!-- Navigation Buttons -->
+                        <ScrollViewer Grid.Row="0" VerticalScrollBarVisibility="Auto">
+                            <StackPanel x:Name="NavStackPanel">
+                                <Button x:Name="NavDashboardBtn" Style="{StaticResource SidebarNavButtonStyle}" Click="NavButton_Click" CommandParameter="Dashboard">
+                                    <Grid>
+                                        <TextBlock Text="الرئيسية" HorizontalAlignment="Right" VerticalAlignment="Center" />
+                                        <Path Data="{StaticResource IconHome}" Fill="White" Width="16" Height="16" Stretch="Uniform" HorizontalAlignment="Left" />
+                                    </Grid>
+                                </Button>
+                                <Button x:Name="NavCashierBtn" Style="{StaticResource SidebarNavButtonStyle}" Tag="Active" Click="NavButton_Click" CommandParameter="Cashier">
+                                    <Grid>
+                                        <TextBlock Text="الفواتير" HorizontalAlignment="Right" VerticalAlignment="Center" />
+                                        <Path Data="{StaticResource IconInvoices}" Fill="White" Width="16" Height="16" Stretch="Uniform" HorizontalAlignment="Left" />
+                                    </Grid>
+                                </Button>
+                                <Button x:Name="NavProductsBtn" Style="{StaticResource SidebarNavButtonStyle}" Click="NavButton_Click" CommandParameter="Products">
+                                    <Grid>
+                                        <TextBlock Text="الأصناف" HorizontalAlignment="Right" VerticalAlignment="Center" />
+                                        <Path Data="{StaticResource IconProducts}" Fill="White" Width="16" Height="16" Stretch="Uniform" HorizontalAlignment="Left" />
+                                    </Grid>
+                                </Button>
+                                <Button x:Name="NavSalesBtn" Style="{StaticResource SidebarNavButtonStyle}" Click="NavButton_Click" CommandParameter="Sales">
+                                    <Grid>
+                                        <TextBlock Text="المبيعات" HorizontalAlignment="Right" VerticalAlignment="Center" />
+                                        <Path Data="{StaticResource IconSales}" Fill="White" Width="16" Height="16" Stretch="Uniform" HorizontalAlignment="Left" />
+                                    </Grid>
+                                </Button>
+                                <Button x:Name="NavReportsBtn" Style="{StaticResource SidebarNavButtonStyle}" Click="NavButton_Click" CommandParameter="Reports">
+                                    <Grid>
+                                        <TextBlock Text="التقارير" HorizontalAlignment="Right" VerticalAlignment="Center" />
+                                        <Path Data="{StaticResource IconReports}" Fill="White" Width="16" Height="16" Stretch="Uniform" HorizontalAlignment="Left" />
+                                    </Grid>
+                                </Button>
+                                <Button x:Name="NavSettingsBtn" Style="{StaticResource SidebarNavButtonStyle}" Click="NavButton_Click" CommandParameter="Settings">
+                                    <Grid>
+                                        <TextBlock Text="الإعدادات" HorizontalAlignment="Right" VerticalAlignment="Center" />
+                                        <Path Data="{StaticResource IconSettings}" Fill="White" Width="16" Height="16" Stretch="Uniform" HorizontalAlignment="Left" />
+                                    </Grid>
+                                </Button>
+
+                                <!-- Expandable Management Modules (Keeps Sidebar Clean Like Reference While Keeping All 15 Pages Accessible) -->
+                                <Button x:Name="MoreModulesToggleBtn" Style="{StaticResource SecondaryButtonStyle}" MinHeight="32" Padding="10,4" Margin="0,4"
+                                        Click="MoreModulesToggleBtn_Click">
+                                    <TextBlock x:Name="MoreModulesLabel" Text="باقي الأقسام ▾" FontSize="12" />
+                                </Button>
+                                <StackPanel x:Name="ExtraModulesPanel" Visibility="Collapsed">
+                                    <Button x:Name="NavInvoicesBtn" Style="{StaticResource SidebarNavButtonStyle}" Click="NavButton_Click" CommandParameter="Invoices">
+                                        <Grid>
+                                            <TextBlock Text="سجل الفواتير" HorizontalAlignment="Right" VerticalAlignment="Center" />
+                                            <Path Data="{StaticResource IconSearch}" Fill="White" Width="15" Height="15" Stretch="Uniform" HorizontalAlignment="Left" />
+                                        </Grid>
+                                    </Button>
+                                    <Button x:Name="NavCategoriesBtn" Style="{StaticResource SidebarNavButtonStyle}" Click="NavButton_Click" CommandParameter="Categories">
+                                        <Grid>
+                                            <TextBlock Text="التصنيفات" HorizontalAlignment="Right" VerticalAlignment="Center" />
+                                            <Path Data="{StaticResource IconCategories}" Fill="White" Width="15" Height="15" Stretch="Uniform" HorizontalAlignment="Left" />
+                                        </Grid>
+                                    </Button>
+                                    <Button x:Name="NavExpensesBtn" Style="{StaticResource SidebarNavButtonStyle}" Click="NavButton_Click" CommandParameter="Expenses">
+                                        <Grid>
+                                            <TextBlock Text="المصروفات" HorizontalAlignment="Right" VerticalAlignment="Center" />
+                                            <Path Data="{StaticResource IconExpenses}" Fill="White" Width="15" Height="15" Stretch="Uniform" HorizontalAlignment="Left" />
+                                        </Grid>
+                                    </Button>
+                                    <Button x:Name="NavPurchasesBtn" Style="{StaticResource SidebarNavButtonStyle}" Click="NavButton_Click" CommandParameter="Purchases">
+                                        <Grid>
+                                            <TextBlock Text="المشتريات" HorizontalAlignment="Right" VerticalAlignment="Center" />
+                                            <Path Data="{StaticResource IconPurchases}" Fill="White" Width="15" Height="15" Stretch="Uniform" HorizontalAlignment="Left" />
+                                        </Grid>
+                                    </Button>
+                                    <Button x:Name="NavInventoryBtn" Style="{StaticResource SidebarNavButtonStyle}" Click="NavButton_Click" CommandParameter="Inventory">
+                                        <Grid>
+                                            <TextBlock Text="المخزون" HorizontalAlignment="Right" VerticalAlignment="Center" />
+                                            <Path Data="{StaticResource IconInventory}" Fill="White" Width="15" Height="15" Stretch="Uniform" HorizontalAlignment="Left" />
+                                        </Grid>
+                                    </Button>
+                                    <Button x:Name="NavCustomersBtn" Style="{StaticResource SidebarNavButtonStyle}" Click="NavButton_Click" CommandParameter="Customers">
+                                        <Grid>
+                                            <TextBlock Text="العملاء" HorizontalAlignment="Right" VerticalAlignment="Center" />
+                                            <Path Data="{StaticResource IconCustomers}" Fill="White" Width="15" Height="15" Stretch="Uniform" HorizontalAlignment="Left" />
+                                        </Grid>
+                                    </Button>
+                                    <Button x:Name="NavSuppliersBtn" Style="{StaticResource SidebarNavButtonStyle}" Click="NavButton_Click" CommandParameter="Suppliers">
+                                        <Grid>
+                                            <TextBlock Text="الموردون" HorizontalAlignment="Right" VerticalAlignment="Center" />
+                                            <Path Data="{StaticResource IconSuppliers}" Fill="White" Width="15" Height="15" Stretch="Uniform" HorizontalAlignment="Left" />
+                                        </Grid>
+                                    </Button>
+                                    <Button x:Name="NavShiftsBtn" Style="{StaticResource SidebarNavButtonStyle}" Click="NavButton_Click" CommandParameter="Shifts">
+                                        <Grid>
+                                            <TextBlock Text="الورديات" HorizontalAlignment="Right" VerticalAlignment="Center" />
+                                            <Path Data="{StaticResource IconShifts}" Fill="White" Width="15" Height="15" Stretch="Uniform" HorizontalAlignment="Left" />
+                                        </Grid>
+                                    </Button>
+                                    <Button x:Name="NavUsersBtn" Style="{StaticResource SidebarNavButtonStyle}" Click="NavButton_Click" CommandParameter="Users">
+                                        <Grid>
+                                            <TextBlock Text="المستخدمون" HorizontalAlignment="Right" VerticalAlignment="Center" />
+                                            <Path Data="{StaticResource IconUsers}" Fill="White" Width="15" Height="15" Stretch="Uniform" HorizontalAlignment="Left" />
+                                        </Grid>
+                                    </Button>
+                                </StackPanel>
+
+                                <!-- Logout Button in Sidebar (Matches Reference Image) -->
+                                <Button Style="{StaticResource SidebarNavButtonStyle}" Click="LogoutNav_Click">
+                                    <Grid>
+                                        <TextBlock Text="تسجيل الخروج" HorizontalAlignment="Right" VerticalAlignment="Center" />
+                                        <Path Data="{StaticResource IconLogout}" Fill="White" Width="16" Height="16" Stretch="Uniform" HorizontalAlignment="Left" />
+                                    </Grid>
+                                </Button>
+                            </StackPanel>
+                        </ScrollViewer>
+
+                        <!-- Bottom Promo Card: شكراً لزيارتكم (Matches Reference Image Left Sidebar) -->
+                        <Border Grid.Row="1" Margin="0,8,0,0" CornerRadius="10" BorderBrush="#B49AD8" BorderThickness="1"
+                                ClipToBounds="True" Effect="{StaticResource SubtleShadow}" Height="165">
+                            <Grid>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="64" />
+                                    <RowDefinition Height="*" />
+                                </Grid.RowDefinitions>
+                                <Border Grid.Row="0" Background="{StaticResource PurpleHeaderGradient}">
+                                    <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+                                        <TextBlock Text="شكراً لزيارتكم" Foreground="White" FontSize="17" FontWeight="Bold" HorizontalAlignment="Center" />
+                                        <Border Width="96" Height="2.5" Background="#F2C94C" CornerRadius="2" Margin="0,4,0,0" />
+                                    </StackPanel>
+                                </Border>
+                                <Image x:Name="SidebarPromoImage" Grid.Row="1" Stretch="UniformToFill" />
+                            </Grid>
+                        </Border>
+                    </Grid>
+                </Border>
+            </Grid>
+
+            <!-- Row 3: Bottom Purple Status Bar (Matches Reference Image) -->
+            <Border Grid.Row="3" Background="{StaticResource PurpleHeaderGradient}" Padding="16,0">
+                <Grid>
+                    <TextBlock Text="نظام كاشير سريع وذكي لإدارة مبيعات المطعم"
+                               Foreground="#EFEAF8" FontSize="12" FontWeight="SemiBold"
+                               HorizontalAlignment="Right" VerticalAlignment="Center" />
+
+                    <Border HorizontalAlignment="Left" VerticalAlignment="Center"
+                            Background="#24FFFFFF" BorderBrush="#F2C94C" BorderThickness="1"
+                            CornerRadius="11" Padding="12,3">
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <Ellipse Width="6" Height="6" Fill="#F2C94C" Margin="0,0,7,0" VerticalAlignment="Center" />
+                            <TextBlock x:Name="FooterBrandingText" Text="برمجة وتصميم المهندس / زكريا"
+                                       Foreground="#FFF8DB" FontSize="12" FontWeight="Bold" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Border>
+                </Grid>
+            </Border>
+        </Grid>
+    </Border>
+</Window>
