@@ -1,76 +1,114 @@
 @echo off
-chcp 65001 >nul
-cd /d "%~dp0RestaurantPOS"
+setlocal
+set "ROOT_DIR=%~dp0"
+set "APP_DIR=%ROOT_DIR%RestaurantPOS"
+set "PROJ_PATH=%APP_DIR%\RestaurantPOS.csproj"
+set "PUBLISHED_EXE=%APP_DIR%\bin\Release\net10.0-windows\win-x64\publish\AlSaeedRestaurantPOS.exe"
+set "ISS_PATH=%APP_DIR%\Setup.iss"
+set "SETUP_OUT=%APP_DIR%\installer_output\SaeedRestaurant_Setup.exe"
+
+cd /d "%APP_DIR%"
+if errorlevel 1 goto :dir_error
 
 echo ========================================================================
-echo   مطعم السعيد - نشر ملف EXE واحد وإنشاء حزمة التثبيت (SaeedRestaurant_Setup)
+echo   AlSaeed Restaurant POS - Single-File Publish and Setup Packager
 echo ========================================================================
 
 where dotnet >nul 2>nul
-if errorlevel 1 (
-    echo [خطأ] لم يتم العثور على .NET 10 SDK على هذا الجهاز.
-    echo يرجى تثبيت .NET 10.0 SDK من Microsoft ثم إعادة المحاولة.
-    pause
-    exit /b 1
-)
+if errorlevel 1 goto :no_dotnet
 
-echo [1/3] جاري تنظيف واستعادة المكتبات...
-dotnet restore RestaurantPOS.csproj
-if errorlevel 1 (
-    echo [خطأ] فشل استعادة حزم NuGet.
-    pause
-    exit /b 1
-)
+if not exist "%PROJ_PATH%" goto :missing_proj
 
-echo [2/3] جاري إنشاء ملف EXE واحد مضغوط ومستقل (Self-Contained Win-x64)...
-dotnet publish -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:EnableCompressionInSingleFile=true
-if errorlevel 1 (
-    echo [خطأ] فشل عملية dotnet publish.
-    pause
-    exit /b 1
-)
+echo [1/3] Restoring NuGet packages...
+dotnet restore "%PROJ_PATH%"
+if errorlevel 1 goto :restore_error
 
-set "PUBLISHED_EXE=%~dp0RestaurantPOS\bin\Release\net10.0-windows\win-x64\publish\AlSaeedRestaurantPOS.exe"
-if not exist "%PUBLISHED_EXE%" (
-    echo [خطأ] لم يتم العثور على الملف التنفيذي الناتج: %PUBLISHED_EXE%
-    pause
-    exit /b 1
-)
-echo [تم] تم إنشاء ملف EXE واحد بنجاح: %PUBLISHED_EXE%
+echo [2/3] Publishing self-contained single-file EXE (win-x64)...
+dotnet publish "%PROJ_PATH%" -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:EnableCompressionInSingleFile=true
+if errorlevel 1 goto :publish_error
 
-echo [3/3] البحث عن Inno Setup Compiler لإنشاء SaeedRestaurant_Setup.exe...
+if not exist "%PUBLISHED_EXE%" goto :missing_exe
+echo [OK] Published EXE: "%PUBLISHED_EXE%"
+
+echo [3/3] Searching for Inno Setup 6 Compiler (ISCC.exe)...
 set "ISCC_EXE="
-for %%P in (
-    "%ProgramFiles(x86)%\Inno Setup 6\ISCC.exe"
-    "%ProgramFiles%\Inno Setup 6\ISCC.exe"
-    "%LocalAppData%\Programs\Inno Setup 6\ISCC.exe"
-) do (
-    if exist "%%~P" set "ISCC_EXE=%%~P"
-)
+if exist "%ProgramFiles(x86)%\Inno Setup 6\ISCC.exe" set "ISCC_EXE=%ProgramFiles(x86)%\Inno Setup 6\ISCC.exe"
+if "%ISCC_EXE%"=="" if exist "%ProgramFiles%\Inno Setup 6\ISCC.exe" set "ISCC_EXE=%ProgramFiles%\Inno Setup 6\ISCC.exe"
+if "%ISCC_EXE%"=="" if exist "%LocalAppData%\Programs\Inno Setup 6\ISCC.exe" set "ISCC_EXE=%LocalAppData%\Programs\Inno Setup 6\ISCC.exe"
+if "%ISCC_EXE%"=="" goto :check_iscc_path
+goto :run_iscc
 
-if "%ISCC_EXE%"=="" (
-    where iscc >nul 2>nul
-    if not errorlevel 1 set "ISCC_EXE=iscc"
-)
+:check_iscc_path
+for /f "delims=" %%I in ('where iscc 2^>nul') do if "%ISCC_EXE%"=="" set "ISCC_EXE=%%~I"
+if "%ISCC_EXE%"=="" goto :no_iscc
 
-if "%ISCC_EXE%"=="" (
-    echo [تنبيه] لم يتم العثور على Inno Setup Compiler على هذا الجهاز.
-    echo يمكنك فتح الملف التالي يدوياً في Inno Setup ثم الضغط على Ctrl+F9:
-    echo   %~dp0RestaurantPOS\Setup.iss
-    pause
-    exit /b 0
-)
-
-"%ISCC_EXE%" "Setup.iss"
-if errorlevel 1 (
-    echo [خطأ] فشل تجميع ملف التثبيت Setup.iss.
-    pause
-    exit /b 1
-)
+:run_iscc
+if not exist "%ISS_PATH%" goto :missing_iss
+"%ISCC_EXE%" "%ISS_PATH%"
+if errorlevel 1 goto :iscc_error
 
 echo ========================================================================
-echo   تم النشر والتغليف بنجاح!
-echo   - ملف EXE المستقل: %PUBLISHED_EXE%
-echo   - ملف التثبيت:     %~dp0RestaurantPOS\installer_output\SaeedRestaurant_Setup.exe
+echo   Publish and packaging completed successfully!
+echo   - Standalone EXE: "%PUBLISHED_EXE%"
+echo   - Installer:      "%SETUP_OUT%"
 echo ========================================================================
 pause
+endlocal
+exit /b 0
+
+:no_iscc
+echo [INFO] Inno Setup 6 Compiler was not found on this machine.
+echo Standalone EXE is ready at: "%PUBLISHED_EXE%"
+echo To build the installer manually, open: "%ISS_PATH%"
+pause
+endlocal
+exit /b 0
+
+:dir_error
+echo [ERROR] Could not change to directory: "%APP_DIR%"
+pause
+endlocal
+exit /b 1
+
+:no_dotnet
+echo [ERROR] .NET SDK was not found on this machine.
+echo Please install .NET 10.0 SDK from Microsoft and try again.
+pause
+endlocal
+exit /b 1
+
+:missing_proj
+echo [ERROR] Project file not found: "%PROJ_PATH%"
+pause
+endlocal
+exit /b 1
+
+:restore_error
+echo [ERROR] dotnet restore failed.
+pause
+endlocal
+exit /b 1
+
+:publish_error
+echo [ERROR] dotnet publish failed.
+pause
+endlocal
+exit /b 1
+
+:missing_exe
+echo [ERROR] Expected published EXE was not found: "%PUBLISHED_EXE%"
+pause
+endlocal
+exit /b 1
+
+:missing_iss
+echo [ERROR] Setup script not found: "%ISS_PATH%"
+pause
+endlocal
+exit /b 1
+
+:iscc_error
+echo [ERROR] Inno Setup compilation failed.
+pause
+endlocal
+exit /b 1

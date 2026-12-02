@@ -1,48 +1,78 @@
 @echo off
-chcp 65001 >nul
-cd /d "%~dp0"
+setlocal
+set "ROOT_DIR=%~dp0"
+set "SLN_PATH=%ROOT_DIR%RestaurantPOS.sln"
+set "PROJ_PATH=%ROOT_DIR%RestaurantPOS\RestaurantPOS.csproj"
+set "EXE_PATH=%ROOT_DIR%RestaurantPOS\bin\Release\net10.0-windows\AlSaeedRestaurantPOS.exe"
+
+cd /d "%ROOT_DIR%"
+if errorlevel 1 goto :dir_error
 
 echo ========================================================
-echo   مطعم السعيد - تنظيف وبناء وتشغيل النظام النهائي
+echo   AlSaeed Restaurant POS - Build and Run
 echo ========================================================
 
 where dotnet >nul 2>nul
-if errorlevel 1 (
-    echo [خطأ] لم يتم العثور على حزمة .NET 10 SDK على هذا الجهاز.
-    echo يرجى تثبيت .NET 10.0 SDK من موقع Microsoft ثم إعادة التشغيل.
-    pause
-    exit /b 1
-)
+if errorlevel 1 goto :no_dotnet
 
-echo [1/4] جاري تنظيف ملفات البناء السابقة (Clean)...
-dotnet clean RestaurantPOS.sln -c Release >nul 2>nul
+if not exist "%SLN_PATH%" goto :missing_sln
 
-echo [2/4] جاري استعادة جميع المكتبات المطلوبة (NuGet Restore)...
-dotnet restore RestaurantPOS.sln
-if errorlevel 1 (
-    echo [خطأ] فشل تحميل المكتبات المطلوبة.
-    pause
-    exit /b 1
-)
+echo [1/3] Restoring NuGet packages...
+dotnet restore "%SLN_PATH%"
+if errorlevel 1 goto :restore_error
 
-echo [3/4] جاري بناء النظام (Release Build)...
-dotnet build RestaurantPOS.sln -c Release --no-restore
-if errorlevel 1 (
-    echo [خطأ] فشل بناء المشروع.
-    pause
-    exit /b 1
-)
+echo [2/3] Building project (Release)...
+dotnet build "%SLN_PATH%" -c Release --no-restore
+if errorlevel 1 goto :build_error
 
-set "EXE_PATH=%~dp0RestaurantPOS\bin\Release\net10.0-windows\AlSaeedRestaurantPOS.exe"
-set "ICON_PATH=%~dp0RestaurantPOS\Assets\app_icon.ico"
-if exist "%EXE_PATH%" (
-    powershell -NoProfile -Command "try { $ws = New-Object -ComObject WScript.Shell; $desk = [Environment]::GetFolderPath('Desktop'); $lnk = $ws.CreateShortcut((Join-Path $desk 'مطعم السعيد - الكاشير.lnk')); $lnk.TargetPath = '%EXE_PATH%'; $lnk.WorkingDirectory = (Split-Path '%EXE_PATH%'); if (Test-Path '%ICON_PATH%') { $lnk.IconLocation = '%ICON_PATH%,0' }; $lnk.Save() } catch {}" >nul 2>nul
-)
+echo [3/3] Starting AlSaeedRestaurantPOS...
+if exist "%EXE_PATH%" goto :run_exe
 
-echo [4/4] جاري تشغيل نظام مطعم السعيد...
-dotnet run --project RestaurantPOS\RestaurantPOS.csproj -c Release --no-build
-if errorlevel 1 (
-    echo [خطأ] توقف التشغيل بسبب خطأ غير متوقع.
-    pause
-    exit /b 1
-)
+dotnet run --project "%PROJ_PATH%" -c Release --no-build
+if errorlevel 1 goto :run_error
+goto :done
+
+:run_exe
+"%EXE_PATH%"
+if errorlevel 1 goto :run_error
+
+:done
+endlocal
+exit /b 0
+
+:dir_error
+echo [ERROR] Could not change to project directory: "%ROOT_DIR%"
+pause
+endlocal
+exit /b 1
+
+:no_dotnet
+echo [ERROR] .NET SDK was not found on this machine.
+echo Please install .NET 10.0 SDK from Microsoft and try again.
+pause
+endlocal
+exit /b 1
+
+:missing_sln
+echo [ERROR] Solution file not found: "%SLN_PATH%"
+pause
+endlocal
+exit /b 1
+
+:restore_error
+echo [ERROR] dotnet restore failed.
+pause
+endlocal
+exit /b 1
+
+:build_error
+echo [ERROR] dotnet build failed.
+pause
+endlocal
+exit /b 1
+
+:run_error
+echo [ERROR] Application exited with an error.
+pause
+endlocal
+exit /b 1
