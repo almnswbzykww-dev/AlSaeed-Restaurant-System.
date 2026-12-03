@@ -704,9 +704,9 @@ public class InventoryAndPurchaseService
         var filtered = rows.AsEnumerable();
         if (fromDate.HasValue) filtered = filtered.Where(r => r.TransactionDate.Date >= fromDate.Value.Date);
         if (toDate.HasValue) filtered = filtered.Where(r => r.TransactionDate.Date <= toDate.Value.Date);
-        if (!string.IsNullOrWhiteSpace(category) && category != "الكل")
+        if (!string.IsNullOrWhiteSpace(category) && category is not ("الكل" or "كل التصنيفات"))
             filtered = filtered.Where(r => string.Equals(r.Category, category.Trim(), StringComparison.Ordinal));
-        if (!string.IsNullOrWhiteSpace(paymentMethod) && paymentMethod != "الكل")
+        if (!string.IsNullOrWhiteSpace(paymentMethod) && paymentMethod is not ("الكل" or "كل طرق الدفع"))
             filtered = filtered.Where(r => string.Equals(r.PaymentMethod, paymentMethod.Trim(), StringComparison.Ordinal));
         if (!string.IsNullOrWhiteSpace(search))
         {

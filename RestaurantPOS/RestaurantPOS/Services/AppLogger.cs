@@ -34,7 +34,7 @@ public static class AppLogger
 
                 var sb = new StringBuilder();
                 sb.Append('[')
-                  .Append(DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss.fff"))
+                  .Append(DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss.fff", System.Globalization.CultureInfo.InvariantCulture))
                   .Append("] [")
                   .Append(level)
                   .Append("] [")

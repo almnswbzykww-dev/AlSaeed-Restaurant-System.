@@ -43,10 +43,11 @@
                         <TextBlock x:Name="TitleBarRestaurantText" Text="مطعم السعيد" Foreground="White" FontWeight="Bold" FontSize="14" VerticalAlignment="Center" />
                     </StackPanel>
 
-                    <!-- Right: Window Chrome Buttons (Maximize, Close) -->
+                    <!-- Right: Window Chrome Buttons (Minimize, Maximize, Close) -->
                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
-                        <Button Style="{StaticResource ChromeUtilityButtonStyle}" Content="□" Margin="0,0,5,0" Click="MaximizeBtn_Click" />
-                        <Button Style="{StaticResource ChromeCloseButtonStyle}" Content="✕" Click="ExitButton_Click" />
+                        <Button Style="{StaticResource ChromeUtilityButtonStyle}" Content="—" Margin="0,0,5,0" Click="MinimizeBtn_Click" ToolTip="تصغير" />
+                        <Button x:Name="MaximizeBtn" Style="{StaticResource ChromeUtilityButtonStyle}" Content="□" Margin="0,0,5,0" Click="MaximizeBtn_Click" ToolTip="تكبير / استعادة" />
+                        <Button Style="{StaticResource ChromeCloseButtonStyle}" Content="✕" Click="ExitButton_Click" ToolTip="إغلاق" />
                     </StackPanel>
                 </Grid>
             </Border>

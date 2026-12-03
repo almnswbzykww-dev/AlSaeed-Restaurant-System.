@@ -72,7 +72,7 @@ public partial class MainWindow : Window
     {
         bool maximized = WindowState == WindowState.Maximized;
         MaximizeBtn.Content = maximized ? "❐" : "□";
-        RootFrameBorder.Padding = maximized ? new Thickness(6) : new Thickness(0);
+        RootFrameBorder.Padding = maximized ? new Thickness(7) : new Thickness(0);
         RootFrameBorder.CornerRadius = maximized ? new CornerRadius(0) : new CornerRadius(10);
     }
 
@@ -98,7 +98,7 @@ public partial class MainWindow : Window
             return;
         }
 
-        if (e.LeftButton == MouseButtonState.Pressed)
+        if (e.LeftButton == MouseButtonState.Pressed && WindowState == WindowState.Normal)
         {
             try { DragMove(); } catch { }
         }

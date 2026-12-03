@@ -28,8 +28,15 @@ public partial class LoginWindow : Window
     private void LoginWindow_StateChanged(object? sender, EventArgs e)
     {
         bool maximized = WindowState == WindowState.Maximized;
-        LoginRootBorder.Padding = maximized ? new Thickness(6) : new Thickness(0);
+        LoginRootBorder.Padding = maximized ? new Thickness(7) : new Thickness(0);
         LoginRootBorder.CornerRadius = maximized ? new CornerRadius(0) : new CornerRadius(14);
+        if (MaximizeBtn != null)
+            MaximizeBtn.Content = maximized ? "❐" : "□";
+    }
+
+    private void MinimizeBtn_Click(object sender, RoutedEventArgs e)
+    {
+        WindowState = WindowState.Minimized;
     }
 
     private void LoadBranding()
@@ -80,7 +87,7 @@ public partial class LoginWindow : Window
             return;
         }
 
-        if (e.LeftButton == MouseButtonState.Pressed)
+        if (e.LeftButton == MouseButtonState.Pressed && WindowState == WindowState.Normal)
         {
             try { DragMove(); } catch { }
         }
@@ -196,12 +203,6 @@ public partial class LoginWindow : Window
             if (_isPasswordVisible) PasswordVisibleBox.Focus();
             else PasswordBox.Focus();
             return;
-        }
-
-        if (AppSession.ActiveShift == null)
-        {
-            var shiftDialog = new ShiftDialogWindow(isOpening: true) { Owner = this };
-            shiftDialog.ShowDialog();
         }
 
         DialogResult = true;

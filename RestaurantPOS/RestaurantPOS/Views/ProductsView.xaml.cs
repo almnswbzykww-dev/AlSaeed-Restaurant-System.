@@ -121,11 +121,11 @@ public partial class ProductsView : UserControl, IRefreshableView
         FormHeaderText.Text = $"تعديل الصنف: {p.Code}";
         CodeBox.Text = p.Code;
         NameBox.Text = p.Name;
-        PriceBox.Text = p.Price.ToString("0.##");
+        PriceBox.Text = p.Price.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture);
         UnitBox.Text = p.Unit;
-        TaxRateBox.Text = p.TaxRate.ToString("0.##");
-        ReorderBox.Text = p.ReorderLevel.ToString("0.##");
-        StockBox.Text = p.CurrentStock.ToString("0.##");
+        TaxRateBox.Text = p.TaxRate.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture);
+        ReorderBox.Text = p.ReorderLevel.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture);
+        StockBox.Text = p.CurrentStock.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture);
         StockBox.IsEnabled = false;
         ImagePathBox.Text = p.ImagePath ?? string.Empty;
         IsActiveCheck.IsChecked = p.IsActive;
@@ -266,7 +266,7 @@ public partial class ProductsView : UserControl, IRefreshableView
             return;
         }
 
-        var prompt = new InputPromptWindow($"تغيير سعر: {selected.Name}", "أدخل السعر الجديد:", selected.Price.ToString("0.##"))
+        var prompt = new InputPromptWindow($"تغيير سعر: {selected.Name}", "أدخل السعر الجديد:", selected.Price.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture))
         {
             Owner = Window.GetWindow(this)
         };
@@ -283,7 +283,7 @@ public partial class ProductsView : UserControl, IRefreshableView
         {
             ToastService.ShowSuccess(res.Message);
             LoadProducts();
-            PriceBox.Text = newPrice.ToString("0.##");
+            PriceBox.Text = newPrice.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture);
         }
         else
         {

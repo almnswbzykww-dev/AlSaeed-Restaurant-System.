@@ -46,25 +46,25 @@ public partial class ExpensesView : UserControl, IRefreshableView
         PaymentMethodCombo.ItemsSource = _paymentMethods;
         PaymentMethodCombo.SelectedIndex = 0;
 
-        FilterCategoryCombo.ItemsSource = new[] { "الكل" }.Concat(_categories).ToArray();
+        FilterCategoryCombo.ItemsSource = new[] { "كل التصنيفات" }.Concat(_categories).ToArray();
         FilterCategoryCombo.SelectedIndex = 0;
 
-        FilterPaymentCombo.ItemsSource = new[] { "الكل", "نقدي", "تحويل", "بنك / شبكة", "أخرى", "خصم إداري" };
+        FilterPaymentCombo.ItemsSource = new[] { "كل طرق الدفع", "نقدي", "تحويل", "بنك / شبكة", "أخرى", "خصم إداري" };
         FilterPaymentCombo.SelectedIndex = 0;
 
-        RptCategoryCombo.ItemsSource = new[] { "الكل" }.Concat(_categories).ToArray();
+        RptCategoryCombo.ItemsSource = new[] { "كل التصنيفات" }.Concat(_categories).ToArray();
         RptCategoryCombo.SelectedIndex = 0;
 
-        RptPaymentCombo.ItemsSource = new[] { "الكل", "نقدي", "تحويل", "بنك / شبكة", "أخرى", "خصم إداري" };
+        RptPaymentCombo.ItemsSource = new[] { "كل طرق الدفع", "نقدي", "تحويل", "بنك / شبكة", "أخرى", "خصم إداري" };
         RptPaymentCombo.SelectedIndex = 0;
 
-        FromDatePicker.SelectedDate = DateTime.Today.AddDays(-30);
+        FromDatePicker.SelectedDate = DateTime.Today.AddDays(-365);
         ToDatePicker.SelectedDate = DateTime.Today;
         EntryDatePicker.SelectedDate = DateTime.Today;
         EntryTimeBox.Text = DateTime.Now.ToString("HH:mm:ss", CultureInfo.InvariantCulture);
         BillingMonthBox.Text = DateTime.Today.ToString("yyyy-MM", CultureInfo.InvariantCulture);
 
-        RptFromDatePicker.SelectedDate = DateTime.Today.AddDays(-30);
+        RptFromDatePicker.SelectedDate = DateTime.Today.AddDays(-365);
         RptToDatePicker.SelectedDate = DateTime.Today;
 
         _isInitializing = false;
@@ -262,7 +262,7 @@ public partial class ExpensesView : UserControl, IRefreshableView
         SearchBox.Clear();
         FilterCategoryCombo.SelectedIndex = 0;
         FilterPaymentCombo.SelectedIndex = 0;
-        FromDatePicker.SelectedDate = DateTime.Today.AddDays(-30);
+        FromDatePicker.SelectedDate = DateTime.Today.AddDays(-365);
         ToDatePicker.SelectedDate = DateTime.Today;
         _isInitializing = false;
         LoadUnifiedLedger();

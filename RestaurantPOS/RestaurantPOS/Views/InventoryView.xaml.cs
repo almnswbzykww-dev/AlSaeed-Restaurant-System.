@@ -155,7 +155,7 @@ public partial class InventoryView : UserControl, IRefreshableView
             return;
         }
 
-        var prompt = new InputPromptWindow($"تحديث كمية: {p.Name}", "أدخل الكمية الفعلية الجديدة:", p.CurrentStock.ToString("0.##"))
+        var prompt = new InputPromptWindow($"تحديث كمية: {p.Name}", "أدخل الكمية الفعلية الجديدة:", p.CurrentStock.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture))
         {
             Owner = Window.GetWindow(this)
         };

@@ -42,7 +42,7 @@ public partial class UsersView : UserControl, IRefreshableView
         if (!isAdmin && AppSession.CurrentUser != null)
         {
             CashierAccountInfoText.Text =
-                $"رقم المستخدم: {AppSession.CurrentUser.UserId}  |  الاسم: {AppSession.CurrentUser.DisplayName}  |  الدور: {AppSession.CurrentUser.RoleArabic}";
+                $"رقم المستخدم: {AppSession.CurrentUser.UserId.ToString(System.Globalization.CultureInfo.InvariantCulture)}  |  الاسم: {AppSession.CurrentUser.DisplayName}  |  الدور: {AppSession.CurrentUser.RoleArabic}";
         }
     }
 
@@ -53,27 +53,49 @@ public partial class UsersView : UserControl, IRefreshableView
         using var db = new AppDbContext();
         AuditGrid.ItemsSource = db.AuditLogs.AsNoTracking().OrderByDescending(a => a.CreatedAt).Take(100).ToList();
 
-        if (users.Count > 0)
+        if (_editingUserId > 0)
         {
-            var selected = users.FirstOrDefault(u => u.UserId == _editingUserId) ?? users[0];
-            UsersGrid.SelectedItem = selected;
-            PopulateSelectedUser(selected);
+            var selected = users.FirstOrDefault(u => u.UserId == _editingUserId);
+            if (selected != null)
+            {
+                _isInitializing = true;
+                UsersGrid.SelectedItem = selected;
+                _isInitializing = false;
+                PopulateSelectedUser(selected);
+                return;
+            }
         }
-        else
-        {
-            _editingUserId = 0;
-            UserFormTitle.Text = "تعديل بيانات المستخدم";
-            UserNumberBadgeText.Text = "لا يوجد مستخدمون محددون";
-            UsernameBox.Clear();
-            DisplayNameBox.Clear();
-        }
+
+        PrepareNewUserForm(users);
+    }
+
+    private void PrepareNewUserForm(List<User>? users = null)
+    {
+        users ??= _authService.GetAllUsers();
+        _editingUserId = 0;
+        var nextId = users.Count > 0 ? users.Max(u => u.UserId) + 1 : 1;
+        var nextIdStr = nextId.ToString(System.Globalization.CultureInfo.InvariantCulture);
+
+        UserFormTitle.Text = "إضافة مستخدم جديد";
+        UserNumberBadgeText.Text = $"رقم المستخدم الجديد: {nextIdStr}";
+        PasswordLabelText.Text = "كلمة المرور:";
+        ConfirmPasswordLabelText.Text = "تأكيد كلمة المرور:";
+        UsernameBox.Text = nextIdStr;
+        UsernameBox.IsReadOnly = false;
+        DisplayNameBox.Clear();
+        PasswordBox.Clear();
+        ConfirmPasswordBox.Clear();
+        RoleCombo.SelectedIndex = 0;
+        IsActiveCheck.IsChecked = true;
     }
 
     private void PopulateSelectedUser(User u)
     {
         _editingUserId = u.UserId;
         UserFormTitle.Text = $"تعديل المستخدم: {u.Username}";
-        UserNumberBadgeText.Text = $"رقم المستخدم: {u.UserId}";
+        UserNumberBadgeText.Text = $"رقم المستخدم: {u.UserId.ToString(System.Globalization.CultureInfo.InvariantCulture)}";
+        PasswordLabelText.Text = "كلمة المرور الجديدة (اختياري):";
+        ConfirmPasswordLabelText.Text = "تأكيد كلمة المرور الجديدة:";
         UsernameBox.Text = u.Username;
         UsernameBox.IsReadOnly = true;
         DisplayNameBox.Text = u.DisplayName;
@@ -84,6 +106,16 @@ public partial class UsersView : UserControl, IRefreshableView
     }
 
     private void RefreshBtn_Click(object sender, RoutedEventArgs e) => RefreshData();
+
+    private void NewBtn_Click(object sender, RoutedEventArgs e)
+    {
+        if (!AppSession.IsAdmin) return;
+        _isInitializing = true;
+        UsersGrid.SelectedItem = null;
+        _isInitializing = false;
+        PrepareNewUserForm();
+        UsernameBox.Focus();
+    }
 
     private void UsersGrid_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {
@@ -99,17 +131,29 @@ public partial class UsersView : UserControl, IRefreshableView
             return;
         }
 
-        if (_editingUserId <= 0)
-        {
-            ToastService.ShowInfo("اختر مستخدمًا من الجدول أولاً لتعديل بياناته.");
-            return;
-        }
-
         var role = RoleCombo.SelectedIndex == 1 ? UserRole.Admin : UserRole.Cashier;
         var password = PasswordBox.Password;
         var confirm = ConfirmPasswordBox.Password;
 
-        if (!string.IsNullOrEmpty(password) || !string.IsNullOrEmpty(confirm))
+        if (_editingUserId == 0)
+        {
+            if (string.IsNullOrWhiteSpace(UsernameBox.Text) || string.IsNullOrWhiteSpace(DisplayNameBox.Text))
+            {
+                ToastService.ShowWarning("يرجى إدخال اسم الدخول والاسم الكامل للمستخدم الجديد.");
+                return;
+            }
+            if (string.IsNullOrWhiteSpace(password) || password.Length < 4)
+            {
+                ToastService.ShowWarning("يجب إدخال كلمة مرور لا تقل عن 4 أحرف أو أرقام.");
+                return;
+            }
+            if (password != confirm)
+            {
+                ToastService.ShowWarning("كلمة المرور وتأكيدها غير متطابقين.");
+                return;
+            }
+        }
+        else if (!string.IsNullOrEmpty(password) || !string.IsNullOrEmpty(confirm))
         {
             if (password.Length < 4)
             {
@@ -123,11 +167,14 @@ public partial class UsersView : UserControl, IRefreshableView
             }
         }
 
-        var res = _authService.UpdateUser(_editingUserId, DisplayNameBox.Text, role, IsActiveCheck.IsChecked == true, password);
+        (bool Success, string Message) res = _editingUserId == 0
+            ? _authService.CreateUser(UsernameBox.Text, password, DisplayNameBox.Text, role)
+            : _authService.UpdateUser(_editingUserId, DisplayNameBox.Text, role, IsActiveCheck.IsChecked == true, password);
 
         if (res.Success)
         {
             ToastService.ShowSuccess(res.Message);
+            _editingUserId = 0;
             LoadData();
         }
         else

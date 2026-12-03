@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Windows;
 using System.Windows.Markup;
+using System.Windows.Media;
 using RestaurantPOS.Data;
 using RestaurantPOS.Services;
 using RestaurantPOS.Views;
@@ -9,6 +10,13 @@ namespace RestaurantPOS;
 
 public partial class App : Application
 {
+    private static bool _cultureConfigured;
+
+    static App()
+    {
+        ConfigureEnglishDigitsGregorianCulture();
+    }
+
     protected override void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
@@ -141,8 +149,36 @@ public partial class App : Application
         Thread.CurrentThread.CurrentCulture = culture;
         Thread.CurrentThread.CurrentUICulture = culture;
 
+        if (_cultureConfigured) return;
+        _cultureConfigured = true;
+
+        var lang = XmlLanguage.GetLanguage("en-GB");
         FrameworkElement.LanguageProperty.OverrideMetadata(
             typeof(FrameworkElement),
-            new FrameworkPropertyMetadata(XmlLanguage.GetLanguage("en-GB")));
+            new FrameworkPropertyMetadata(lang));
+        FrameworkContentElement.LanguageProperty.OverrideMetadata(
+            typeof(FrameworkContentElement),
+            new FrameworkPropertyMetadata(lang));
+
+        NumberSubstitution.SubstitutionProperty.OverrideMetadata(
+            typeof(FrameworkElement),
+            new FrameworkPropertyMetadata(NumberSubstitutionMethod.European));
+        NumberSubstitution.SubstitutionProperty.OverrideMetadata(
+            typeof(FrameworkContentElement),
+            new FrameworkPropertyMetadata(NumberSubstitutionMethod.European));
+
+        NumberSubstitution.CultureSourceProperty.OverrideMetadata(
+            typeof(FrameworkElement),
+            new FrameworkPropertyMetadata(NumberCultureSource.Override));
+        NumberSubstitution.CultureSourceProperty.OverrideMetadata(
+            typeof(FrameworkContentElement),
+            new FrameworkPropertyMetadata(NumberCultureSource.Override));
+
+        NumberSubstitution.CultureOverrideProperty.OverrideMetadata(
+            typeof(FrameworkElement),
+            new FrameworkPropertyMetadata(culture));
+        NumberSubstitution.CultureOverrideProperty.OverrideMetadata(
+            typeof(FrameworkContentElement),
+            new FrameworkPropertyMetadata(culture));
     }
 }

@@ -39,7 +39,7 @@ public static class AppSession
 
     public static string GetDefaultStartRoute()
     {
-        if (IsAdmin) return "Dashboard";
+        if (IsAdmin || CanAccessRoute("Dashboard")) return "Dashboard";
         if (CanAccessRoute("Cashier")) return "Cashier";
         foreach (var route in AllNavigationRoutes)
         {

@@ -17,24 +17,55 @@ public static class WindowMaximizeHelper
     {
         window.SourceInitialized += (_, _) =>
         {
+            ClampNormalSizeToWorkArea(window);
             var handle = new WindowInteropHelper(window).Handle;
             if (handle == IntPtr.Zero) return;
             var source = HwndSource.FromHwnd(handle);
-            source?.AddHook(WndProc);
+            source?.AddHook((IntPtr hwnd, int msg, IntPtr wParam, IntPtr lParam, ref bool handled) =>
+            {
+                if (msg == MsgGetMinMaxInfo)
+                {
+                    WmGetMinMaxInfo(window, hwnd, lParam);
+                    handled = true;
+                }
+                return IntPtr.Zero;
+            });
+        };
+
+        window.StateChanged += (_, _) =>
+        {
+            if (window.WindowState == WindowState.Normal)
+            {
+                ClampNormalSizeToWorkArea(window);
+            }
         };
     }
 
-    private static IntPtr WndProc(IntPtr hwnd, int msg, IntPtr wParam, IntPtr lParam, ref bool handled)
+    private static void ClampNormalSizeToWorkArea(Window window)
     {
-        if (msg == MsgGetMinMaxInfo)
+        var work = SystemParameters.WorkArea;
+        if (work.Width <= 0 || work.Height <= 0) return;
+
+        if (window.MinWidth > work.Width - 20)
+            window.MinWidth = Math.Max(640, work.Width - 20);
+        if (window.MinHeight > work.Height - 20)
+            window.MinHeight = Math.Max(480, work.Height - 20);
+
+        if (window.WindowState == WindowState.Normal)
         {
-            WmGetMinMaxInfo(hwnd, lParam);
-            handled = true;
+            if (window.Width >= work.Width - 16)
+                window.Width = Math.Max(window.MinWidth, work.Width - 60);
+            if (window.Height >= work.Height - 16)
+                window.Height = Math.Max(window.MinHeight, work.Height - 50);
+
+            if (window.Left < work.Left || window.Left + window.Width > work.Right)
+                window.Left = work.Left + Math.Max(0, (work.Width - window.Width) / 2);
+            if (window.Top < work.Top || window.Top + window.Height > work.Bottom)
+                window.Top = work.Top + Math.Max(0, (work.Height - window.Height) / 2);
         }
-        return IntPtr.Zero;
     }
 
-    private static void WmGetMinMaxInfo(IntPtr hwnd, IntPtr lParam)
+    private static void WmGetMinMaxInfo(Window window, IntPtr hwnd, IntPtr lParam)
     {
         var mmi = Marshal.PtrToStructure<MINMAXINFO>(lParam);
         var monitor = MonitorFromWindow(hwnd, MonitorDefaultToNearest);
@@ -49,6 +80,15 @@ public static class WindowMaximizeHelper
                 mmi.ptMaxPosition.Y = Math.Abs(workArea.Top - monitorArea.Top);
                 mmi.ptMaxSize.X = Math.Abs(workArea.Right - workArea.Left);
                 mmi.ptMaxSize.Y = Math.Abs(workArea.Bottom - workArea.Top);
+
+                var source = PresentationSource.FromVisual(window);
+                double dpiX = source?.CompositionTarget?.TransformToDevice.M11 ?? 1.0;
+                double dpiY = source?.CompositionTarget?.TransformToDevice.M22 ?? 1.0;
+
+                if (window.MinWidth > 0)
+                    mmi.ptMinTrackSize.X = Math.Min(mmi.ptMaxSize.X, (int)Math.Ceiling(window.MinWidth * dpiX));
+                if (window.MinHeight > 0)
+                    mmi.ptMinTrackSize.Y = Math.Min(mmi.ptMaxSize.Y, (int)Math.Ceiling(window.MinHeight * dpiY));
             }
         }
         Marshal.StructureToPtr(mmi, lParam, true);

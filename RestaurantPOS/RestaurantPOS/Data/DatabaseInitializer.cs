@@ -280,12 +280,18 @@ public static class DatabaseInitializer
     {
         try
         {
+            if (!IsSafeIdentifier(tableName) || !IsSafeIdentifier(columnName) ||
+                string.IsNullOrWhiteSpace(columnDef) || columnDef.Contains(';') || columnDef.Contains("--"))
+            {
+                return;
+            }
+
             var conn = db.Database.GetDbConnection();
             if (conn.State != System.Data.ConnectionState.Open)
                 conn.Open();
 
             using var cmd = conn.CreateCommand();
-            cmd.CommandText = $"PRAGMA table_info({tableName});";
+            cmd.CommandText = $"PRAGMA table_info([{tableName}]);";
             bool exists = false;
             using (var reader = cmd.ExecuteReader())
             {
@@ -301,12 +307,26 @@ public static class DatabaseInitializer
 
             if (!exists)
             {
-                db.Database.ExecuteSqlRaw($"ALTER TABLE {tableName} ADD COLUMN {columnName} {columnDef};");
+                using var alterCmd = conn.CreateCommand();
+                alterCmd.CommandText = $"ALTER TABLE [{tableName}] ADD COLUMN [{columnName}] {columnDef};";
+                alterCmd.ExecuteNonQuery();
             }
         }
         catch (Exception ex)
         {
             AppLogger.LogError("DatabaseInitializer.EnsureColumnExists", ex, $"Table={tableName}, Column={columnName}");
         }
+    }
+
+    private static bool IsSafeIdentifier(string value)
+    {
+        if (string.IsNullOrWhiteSpace(value)) return false;
+        if (!(char.IsLetter(value[0]) || value[0] == '_')) return false;
+        for (int i = 1; i < value.Length; i++)
+        {
+            char c = value[i];
+            if (!(char.IsLetterOrDigit(c) || c == '_')) return false;
+        }
+        return true;
     }
 }

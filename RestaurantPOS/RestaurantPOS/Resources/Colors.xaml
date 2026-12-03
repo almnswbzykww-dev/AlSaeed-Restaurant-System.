@@ -6,14 +6,14 @@
     <Color x:Key="PurpleDarkColor">#461D6B</Color>
     <Color x:Key="PurpleDeepColor">#361554</Color>
     <Color x:Key="PurpleHoverColor">#783CAF</Color>
-    <Color x:Key="PurpleSoftColor">#EFEAF8</Color>
-    <Color x:Key="LavenderHeaderColor">#E3D8F3</Color>
-    <Color x:Key="CanvasTopColor">#F9F7FD</Color>
-    <Color x:Key="CanvasBottomColor">#EDE5F7</Color>
+    <Color x:Key="PurpleSoftColor">#EAE0F8</Color>
+    <Color x:Key="LavenderHeaderColor">#D5BFF0</Color>
+    <Color x:Key="CanvasTopColor">#F3ECFB</Color>
+    <Color x:Key="CanvasBottomColor">#DFCFF5</Color>
     <Color x:Key="CardBgColor">#FFFFFF</Color>
-    <Color x:Key="CardAltColor">#FAF7FE</Color>
-    <Color x:Key="BorderColor">#D5C8E6</Color>
-    <Color x:Key="InputBorderColor">#C7B9DC</Color>
+    <Color x:Key="CardAltColor">#F3ECFB</Color>
+    <Color x:Key="BorderColor">#BEA7DF</Color>
+    <Color x:Key="InputBorderColor">#AE94D6</Color>
     <Color x:Key="TextDarkColor">#241438</Color>
     <Color x:Key="TextMutedColor">#65577A</Color>
     <Color x:Key="GoldAccentColor">#D9A426</Color>
@@ -27,7 +27,7 @@
     <SolidColorBrush x:Key="PurpleHoverBrush" Color="{StaticResource PurpleHoverColor}" />
     <SolidColorBrush x:Key="PurpleSoftBrush" Color="{StaticResource PurpleSoftColor}" />
     <SolidColorBrush x:Key="LavenderHeaderBrush" Color="{StaticResource LavenderHeaderColor}" />
-    <SolidColorBrush x:Key="CanvasBgBrush" Color="#F4EFFB" />
+    <SolidColorBrush x:Key="CanvasBgBrush" Color="#ECE1FA" />
     <SolidColorBrush x:Key="CardBgBrush" Color="{StaticResource CardBgColor}" />
     <SolidColorBrush x:Key="BorderBrushMain" Color="{StaticResource BorderColor}" />
     <SolidColorBrush x:Key="InputBorderBrush" Color="{StaticResource InputBorderColor}" />
@@ -74,7 +74,7 @@
 
     <LinearGradientBrush x:Key="CardGradient" StartPoint="0,0" EndPoint="0,1">
         <GradientStop Color="#FFFFFF" Offset="0" />
-        <GradientStop Color="#F6F1FC" Offset="1" />
+        <GradientStop Color="#F2EAFB" Offset="1" />
     </LinearGradientBrush>
 
     <DropShadowEffect x:Key="SubtleShadow" BlurRadius="10" ShadowDepth="2" Direction="270" Opacity="0.12" Color="#2C1347" />

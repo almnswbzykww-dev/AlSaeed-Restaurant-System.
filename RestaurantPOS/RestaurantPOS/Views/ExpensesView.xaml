@@ -3,16 +3,18 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:controls="clr-namespace:RestaurantPOS.Controls"
              FlowDirection="RightToLeft">
-    <Grid Margin="14">
-        <Grid.RowDefinitions>
-            <RowDefinition Height="Auto" />
-            <RowDefinition Height="10" />
-            <RowDefinition Height="Auto" />
-            <RowDefinition Height="10" />
-            <RowDefinition Height="Auto" />
-            <RowDefinition Height="10" />
-            <RowDefinition Height="*" />
-        </Grid.RowDefinitions>
+    <Grid>
+        <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+            <Grid Margin="12">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="8" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="8" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="8" />
+                    <RowDefinition Height="*" MinHeight="350" />
+                </Grid.RowDefinitions>
 
         <!-- Page Banner -->
         <controls:PageHeaderBanner Grid.Row="0" PageTitle="إدارة المصروفات والموظفين الموحدة" IconGeometry="{StaticResource IconExpenses}">
@@ -95,7 +97,7 @@
         </Border>
 
         <!-- Unified Dynamic Entry Card -->
-        <Border Grid.Row="4" Style="{StaticResource CardBorderStyle}" Padding="12">
+        <Border Grid.Row="4" Style="{StaticResource CardBorderStyle}" Padding="10">
             <StackPanel>
                 <!-- Header strip -->
                 <Border Background="{StaticResource PurpleHeaderGradient}" CornerRadius="8" Padding="12,7" Margin="0,0,0,10">
@@ -377,7 +379,7 @@
         </Border>
 
         <!-- Bottom Unified Operations Ledger Card -->
-        <Border Grid.Row="6" Style="{StaticResource CardBorderStyle}" Padding="10">
+        <Border Grid.Row="6" Style="{StaticResource CardBorderStyle}" Padding="10" MinHeight="350">
             <Grid>
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto" />
@@ -388,13 +390,13 @@
                 <!-- Search & Filters Bar -->
                 <WrapPanel Grid.Row="0" Orientation="Horizontal" VerticalAlignment="Center">
                     <TextBlock Text="بحث:" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,4,4" />
-                    <TextBox x:Name="SearchBox" Width="185" Height="32" Margin="0,0,8,4" TextChanged="FilterInput_Changed" />
+                    <TextBox x:Name="SearchBox" Width="175" Height="32" Margin="0,0,8,4" TextChanged="FilterInput_Changed" />
 
                     <TextBlock Text="البند:" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,4,4" />
-                    <ComboBox x:Name="FilterCategoryCombo" Width="105" Height="32" Margin="0,0,8,4" SelectionChanged="FilterCombo_Changed" />
+                    <ComboBox x:Name="FilterCategoryCombo" Width="128" Height="32" Margin="0,0,8,4" SelectionChanged="FilterCombo_Changed" />
 
                     <TextBlock Text="الدفع:" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,4,4" />
-                    <ComboBox x:Name="FilterPaymentCombo" Width="110" Height="32" Margin="0,0,8,4" SelectionChanged="FilterCombo_Changed" />
+                    <ComboBox x:Name="FilterPaymentCombo" Width="128" Height="32" Margin="0,0,8,4" SelectionChanged="FilterCombo_Changed" />
 
                     <TextBlock Text="من:" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,4,4" />
                     <DatePicker x:Name="FromDatePicker" Width="120" Height="32" Margin="0,0,8,4" />
@@ -407,7 +409,7 @@
                 </WrapPanel>
 
                 <!-- Unified Ledger DataGrid -->
-                <DataGrid x:Name="UnifiedLedgerGrid" Grid.Row="2" IsReadOnly="True" AutoGenerateColumns="False">
+                <DataGrid x:Name="UnifiedLedgerGrid" Grid.Row="2" MinHeight="260" IsReadOnly="True" AutoGenerateColumns="False">
                     <DataGrid.Columns>
                         <DataGridTextColumn Header="رقم المعاملة" Binding="{Binding TxNo}" Width="96" />
                         <DataGridTextColumn Header="التاريخ" Binding="{Binding TransactionDate, StringFormat=dd/MM/yyyy, ConverterCulture=en-US}" Width="95" />
@@ -459,9 +461,11 @@
                 </DataGrid>
             </Grid>
         </Border>
+            </Grid>
+        </ScrollViewer>
 
         <!-- OVERLAY 1: Voucher Details Modal -->
-        <Grid x:Name="DetailsOverlay" Grid.Row="0" Grid.RowSpan="7" Background="#88180A26" Panel.ZIndex="99" Visibility="Collapsed">
+        <Grid x:Name="DetailsOverlay" Background="#88180A26" Panel.ZIndex="99" Visibility="Collapsed">
             <Border Style="{StaticResource CardBorderStyle}" Width="560" VerticalAlignment="Center" HorizontalAlignment="Center" Padding="18">
                 <StackPanel>
                     <Border Background="{StaticResource PurpleHeaderGradient}" CornerRadius="8" Padding="12,9" Margin="0,0,0,12">
@@ -522,7 +526,7 @@
         </Grid>
 
         <!-- OVERLAY 2: Comprehensive Expenses Report Modal -->
-        <Grid x:Name="ReportOverlay" Grid.Row="0" Grid.RowSpan="7" Background="#88180A26" Panel.ZIndex="99" Visibility="Collapsed">
+        <Grid x:Name="ReportOverlay" Background="#88180A26" Panel.ZIndex="99" Visibility="Collapsed">
             <Border Style="{StaticResource CardBorderStyle}" Margin="26" Padding="16">
                 <Grid>
                     <Grid.RowDefinitions>
@@ -622,7 +626,7 @@
         </Grid>
 
         <!-- OVERLAY 3: Employee Profile & Account Statement Modal -->
-        <Grid x:Name="EmployeeProfileOverlay" Grid.Row="0" Grid.RowSpan="7" Background="#88180A26" Panel.ZIndex="99" Visibility="Collapsed">
+        <Grid x:Name="EmployeeProfileOverlay" Background="#88180A26" Panel.ZIndex="99" Visibility="Collapsed">
             <Border Style="{StaticResource CardBorderStyle}" Margin="26" Padding="16">
                 <Grid>
                     <Grid.RowDefinitions>

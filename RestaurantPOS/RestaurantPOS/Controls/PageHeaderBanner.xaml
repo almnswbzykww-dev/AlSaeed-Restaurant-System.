@@ -6,9 +6,9 @@
             Effect="{StaticResource SubtleShadow}" ClipToBounds="True">
         <Border.Background>
             <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
-                <GradientStop Color="#FFFFFF" Offset="0" />
-                <GradientStop Color="#F6F0FC" Offset="0.65" />
-                <GradientStop Color="#EBE0F7" Offset="1" />
+                <GradientStop Color="#FBF8FF" Offset="0" />
+                <GradientStop Color="#EAE0F8" Offset="0.6" />
+                <GradientStop Color="#D8C3F3" Offset="1" />
             </LinearGradientBrush>
         </Border.Background>
         <Grid Margin="14,10">

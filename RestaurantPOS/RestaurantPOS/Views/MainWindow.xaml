@@ -4,13 +4,13 @@
         xmlns:controls="clr-namespace:RestaurantPOS.Controls"
         Title="مطعم السعيد - نظام الكاشير وإدارة المطعم"
         Icon="pack://application:,,,/Assets/app_icon.ico"
-        Width="1366" Height="820"
-        MinWidth="1180" MinHeight="700"
+        Width="1220" Height="700"
+        MinWidth="1024" MinHeight="640"
         WindowStartupLocation="CenterScreen"
         WindowState="Maximized"
         WindowStyle="None"
         ResizeMode="CanResize"
-        Background="#F4F1F8"
+        Background="#ECE1FA"
         FlowDirection="RightToLeft">
     <WindowChrome.WindowChrome>
         <WindowChrome CaptionHeight="0" CornerRadius="10" GlassFrameThickness="0" ResizeBorderThickness="5" UseAeroCaptionButtons="False" />
@@ -30,19 +30,19 @@
                     <!-- Visual Left (RTL End): Active Page Icon + Title -->
                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center" HorizontalAlignment="Left">
                         <Path Data="{StaticResource IconProducts}" Fill="White" Width="16" Height="16" Stretch="Uniform" Margin="0,0,8,0" />
-                        <TextBlock x:Name="WindowTitleText" Text="الفواتير"
+                        <TextBlock x:Name="WindowTitleText" Text="الرئيسية"
                                    Foreground="White" FontWeight="Bold" FontSize="14.5" VerticalAlignment="Center" />
                     </StackPanel>
 
                     <!-- Visual Right (RTL Start): Window Chrome + Shift Quick Pill -->
                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
-                        <Button Style="{StaticResource ChromeCloseButtonStyle}" Content="✕" Margin="0,0,5,0" Click="CloseAppBtn_Click" />
+                        <Button Style="{StaticResource ChromeCloseButtonStyle}" Content="✕" Margin="0,0,5,0" Click="CloseAppBtn_Click" ToolTip="إغلاق" />
                         <Button x:Name="MaximizeBtn" Style="{StaticResource ChromeUtilityButtonStyle}" Content="❐" Margin="0,0,5,0" Click="MaximizeBtn_Click" ToolTip="تكبير / استعادة" />
-                        <Button Style="{StaticResource ChromeUtilityButtonStyle}" Content="—" Margin="0,0,12,0" Click="MinimizeBtn_Click" />
-                        <Button x:Name="HeaderShiftBtn" Content="الوردية: مفتوحة"
-                                Background="#2DFFFFFF" Foreground="White"
+                        <Button Style="{StaticResource ChromeUtilityButtonStyle}" Content="—" Margin="0,0,12,0" Click="MinimizeBtn_Click" ToolTip="تصغير" />
+                        <Button x:Name="HeaderShiftBtn" Content="الوردية: مغلقة (فتح)"
+                                Background="#531F82" Foreground="White" BorderBrush="#F2C94C"
                                 FontWeight="Bold" FontSize="11.5" Padding="10,3"
-                                BorderThickness="0" Cursor="Hand" Click="HeaderShiftBtn_Click" />
+                                BorderThickness="1" Cursor="Hand" Click="HeaderShiftBtn_Click" />
                     </StackPanel>
                 </Grid>
             </Border>
@@ -51,21 +51,21 @@
             <Border Grid.Row="1" BorderBrush="{StaticResource BorderBrushMain}" BorderThickness="0,0,0,1.2" ClipToBounds="True">
                 <Border.Background>
                     <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
-                        <GradientStop Color="#EDE5F7" Offset="0" />
-                        <GradientStop Color="#F8F5FC" Offset="0.55" />
-                        <GradientStop Color="#EBE1F7" Offset="1" />
+                        <GradientStop Color="#DECFF4" Offset="0" />
+                        <GradientStop Color="#F0E7FC" Offset="0.55" />
+                        <GradientStop Color="#D6C2F2" Offset="1" />
                     </LinearGradientBrush>
                 </Border.Background>
                 <Grid>
                     <!-- Arched Restaurant Photo on Visual Left -->
                     <Border HorizontalAlignment="Left" Width="430" CornerRadius="0,0,140,0" ClipToBounds="True"
-                            BorderBrush="#C9B6E4" BorderThickness="0,0,2,0">
+                            BorderBrush="#B99CE0" BorderThickness="0,0,2,0">
                         <Grid>
                             <Image x:Name="HeaderHeroImage" Stretch="UniformToFill" />
                             <Border>
                                 <Border.Background>
                                     <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
-                                        <GradientStop Color="#220E3822" Offset="0" />
+                                        <GradientStop Color="#221D0B30" Offset="0" />
                                         <GradientStop Color="#44572680" Offset="1" />
                                     </LinearGradientBrush>
                                 </Border.Background>
@@ -196,8 +196,8 @@
                 <Border Grid.Column="1" BorderBrush="{StaticResource BorderBrushMain}" BorderThickness="1.2,0,0,0">
                     <Border.Background>
                         <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
-                            <GradientStop Color="#FAF7FE" Offset="0" />
-                            <GradientStop Color="#EAE0F6" Offset="1" />
+                            <GradientStop Color="#EDE2FA" Offset="0" />
+                            <GradientStop Color="#D8C4F2" Offset="1" />
                         </LinearGradientBrush>
                     </Border.Background>
                     <Grid Margin="10,10">
@@ -209,13 +209,13 @@
                         <!-- Navigation Buttons -->
                         <ScrollViewer Grid.Row="0" VerticalScrollBarVisibility="Auto">
                             <StackPanel x:Name="NavStackPanel">
-                                <Button x:Name="NavDashboardBtn" Style="{StaticResource SidebarNavButtonStyle}" Click="NavButton_Click" CommandParameter="Dashboard">
+                                <Button x:Name="NavDashboardBtn" Style="{StaticResource SidebarNavButtonStyle}" Tag="Active" Click="NavButton_Click" CommandParameter="Dashboard">
                                     <Grid>
                                         <TextBlock Text="الرئيسية" HorizontalAlignment="Right" VerticalAlignment="Center" />
                                         <Path Data="{StaticResource IconHome}" Fill="White" Width="16" Height="16" Stretch="Uniform" HorizontalAlignment="Left" />
                                     </Grid>
                                 </Button>
-                                <Button x:Name="NavCashierBtn" Style="{StaticResource SidebarNavButtonStyle}" Tag="Active" Click="NavButton_Click" CommandParameter="Cashier">
+                                <Button x:Name="NavCashierBtn" Style="{StaticResource SidebarNavButtonStyle}" Click="NavButton_Click" CommandParameter="Cashier">
                                     <Grid>
                                         <TextBlock Text="الفواتير" HorizontalAlignment="Right" VerticalAlignment="Center" />
                                         <Path Data="{StaticResource IconInvoices}" Fill="White" Width="16" Height="16" Stretch="Uniform" HorizontalAlignment="Left" />
