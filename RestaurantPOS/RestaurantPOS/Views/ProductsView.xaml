@@ -11,28 +11,27 @@
         </Grid.RowDefinitions>
 
         <!-- Page Banner -->
-        <controls:PageHeaderBanner Grid.Row="0" PageTitle="إدارة الأصناف والوجبات" IconGeometry="{StaticResource IconProducts}">
-            <controls:PageHeaderBanner.RightContent>
-                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                    <TextBlock Text="بحث عن صنف:" FontWeight="Bold" VerticalAlignment="Center" Margin="0,0,8,0" />
-                    <TextBox x:Name="SearchBox" Width="170" Margin="0,0,8,0" TextChanged="SearchBox_TextChanged" />
-                    <ComboBox x:Name="FilterCategoryCombo" Width="130" DisplayMemberPath="Name" Margin="0,0,8,0" SelectionChanged="FilterCategoryCombo_SelectionChanged" />
-                    <CheckBox x:Name="ShowInactiveCheck" Content="إظهار الموقفة" VerticalAlignment="Center" Margin="0,0,8,0" Checked="FilterChanged" Unchecked="FilterChanged" />
-                    <Button x:Name="HeaderNewProductBtn" Style="{StaticResource SuccessButtonStyle}" Padding="10,6" Margin="0,0,6,0" Click="NewBtn_Click">
-                        <StackPanel Orientation="Horizontal">
-                            <Path Data="{StaticResource IconPlus}" Fill="White" Width="13" Height="13" Stretch="Uniform" Margin="0,0,6,0" />
-                            <TextBlock Text="إضافة صنف جديد" />
-                        </StackPanel>
-                    </Button>
-                    <Button x:Name="PrintProductsBtn" Style="{StaticResource PrimaryButtonStyle}" Padding="12,6" Click="PrintMenuBtn_Click">
-                        <StackPanel Orientation="Horizontal">
-                            <Path Data="{StaticResource IconPrint}" Fill="White" Width="14" Height="14" Stretch="Uniform" Margin="0,0,6,0" />
-                            <TextBlock Text="طباعة الأصناف" />
-                        </StackPanel>
-                    </Button>
-                </StackPanel>
-            </controls:PageHeaderBanner.RightContent>
-        </controls:PageHeaderBanner>
+        <Grid Grid.Row="0">
+            <controls:PageHeaderBanner PageTitle="إدارة الأصناف والوجبات" IconGeometry="{StaticResource IconProducts}" />
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="15,10">
+                <TextBlock Text="بحث عن صنف:" FontWeight="Bold" VerticalAlignment="Center" Margin="0,0,8,0" />
+                <TextBox x:Name="SearchBox" Width="170" Margin="0,0,8,0" TextChanged="SearchBox_TextChanged" />
+                <ComboBox x:Name="FilterCategoryCombo" Width="130" DisplayMemberPath="Name" Margin="0,0,8,0" SelectionChanged="FilterCategoryCombo_SelectionChanged" />
+                <CheckBox x:Name="ShowInactiveCheck" Content="إظهار الموقفة" VerticalAlignment="Center" Margin="0,0,8,0" Checked="FilterChanged" Unchecked="FilterChanged" />
+                <Button x:Name="HeaderNewProductBtn" Style="{StaticResource SuccessButtonStyle}" Padding="10,6" Margin="0,0,6,0" Click="NewBtn_Click">
+                    <StackPanel Orientation="Horizontal">
+                        <Path Data="{StaticResource IconPlus}" Fill="White" Width="13" Height="13" Stretch="Uniform" Margin="0,0,6,0" />
+                        <TextBlock Text="إضافة صنف جديد" />
+                    </StackPanel>
+                </Button>
+                <Button x:Name="PrintProductsBtn" Style="{StaticResource PrimaryButtonStyle}" Padding="12,6" Click="PrintMenuBtn_Click">
+                    <StackPanel Orientation="Horizontal">
+                        <Path Data="{StaticResource IconPrint}" Fill="White" Width="14" Height="14" Stretch="Uniform" Margin="0,0,6,0" />
+                        <TextBlock Text="طباعة الأصناف" />
+                    </StackPanel>
+                </Button>
+            </StackPanel>
+        </Grid>
 
         <Grid Grid.Row="2">
             <Grid.ColumnDefinitions>

@@ -11,20 +11,19 @@
         </Grid.RowDefinitions>
 
         <!-- Page Banner -->
-        <controls:PageHeaderBanner Grid.Row="0" PageTitle="إدارة المستخدمين والصلاحيات" IconGeometry="{StaticResource IconUsers}">
-            <controls:PageHeaderBanner.RightContent>
-                <StackPanel x:Name="AdminBannerActions" Orientation="Horizontal">
-                    <Button Style="{StaticResource SecondaryButtonStyle}" Margin="0,0,8,0" Padding="12,6" Click="ChangeUserPasswordBtn_Click">
-                        <StackPanel Orientation="Horizontal">
-                            <Path Data="{StaticResource IconLock}" Fill="{StaticResource PurplePrimaryBrush}" Width="13" Height="13" Stretch="Uniform" Margin="0,0,6,0" />
-                            <TextBlock Text="تغيير كلمة مرور" />
-                        </StackPanel>
-                    </Button>
-                    <Button Style="{StaticResource DangerButtonStyle}" Margin="0,0,8,0" Padding="12,6" Content="تفعيل / تعطيل" Click="ToggleActiveBtn_Click" />
-                    <Button Style="{StaticResource SecondaryButtonStyle}" Padding="12,6" Content="تحديث" Click="RefreshBtn_Click" />
-                </StackPanel>
-            </controls:PageHeaderBanner.RightContent>
-        </controls:PageHeaderBanner>
+        <Grid Grid.Row="0">
+            <controls:PageHeaderBanner PageTitle="إدارة المستخدمين والصلاحيات" IconGeometry="{StaticResource IconUsers}" />
+            <StackPanel x:Name="AdminBannerActions" Orientation="Horizontal" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="15,10">
+                <Button Style="{StaticResource SecondaryButtonStyle}" Margin="0,0,8,0" Padding="12,6" Click="ChangeUserPasswordBtn_Click">
+                    <StackPanel Orientation="Horizontal">
+                        <Path Data="{StaticResource IconLock}" Fill="{StaticResource PurplePrimaryBrush}" Width="13" Height="13" Stretch="Uniform" Margin="0,0,6,0" />
+                        <TextBlock Text="تغيير كلمة مرور" />
+                    </StackPanel>
+                </Button>
+                <Button Style="{StaticResource DangerButtonStyle}" Margin="0,0,8,0" Padding="12,6" Content="تفعيل / تعطيل" Click="ToggleActiveBtn_Click" />
+                <Button Style="{StaticResource SecondaryButtonStyle}" Padding="12,6" Content="تحديث" Click="RefreshBtn_Click" />
+            </StackPanel>
+        </Grid>
 
         <!-- Admin Full Users Management Panel -->
         <Grid x:Name="AdminUsersPanel" Grid.Row="2">

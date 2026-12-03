@@ -11,16 +11,16 @@
         </Grid.RowDefinitions>
 
         <!-- Page Banner -->
-        <controls:PageHeaderBanner Grid.Row="0" PageTitle="إعدادات النظام والنسخ الاحتياطي" IconGeometry="{StaticResource IconSettings}">
-            <controls:PageHeaderBanner.RightContent>
-                <Button x:Name="SaveSettingsHeaderBtn" Style="{StaticResource PrimaryButtonStyle}" Padding="18,6" Click="SaveSettingsBtn_Click">
-                    <StackPanel Orientation="Horizontal">
-                        <Path Data="{StaticResource IconSave}" Fill="White" Width="15" Height="15" Stretch="Uniform" Margin="0,0,8,0" />
-                        <TextBlock Text="حفظ وتطبيق تلقائي" />
-                    </StackPanel>
-                </Button>
-            </controls:PageHeaderBanner.RightContent>
-        </controls:PageHeaderBanner>
+        <Grid Grid.Row="0">
+            <controls:PageHeaderBanner PageTitle="إعدادات النظام والنسخ الاحتياطي" IconGeometry="{StaticResource IconSettings}" />
+            <Button x:Name="SaveSettingsHeaderBtn" Style="{StaticResource PrimaryButtonStyle}" Padding="18,6"
+                    HorizontalAlignment="Left" VerticalAlignment="Center" Margin="15,10" Click="SaveSettingsBtn_Click">
+                <StackPanel Orientation="Horizontal">
+                    <Path Data="{StaticResource IconSave}" Fill="White" Width="15" Height="15" Stretch="Uniform" Margin="0,0,8,0" />
+                    <TextBlock Text="حفظ وتطبيق تلقائي" />
+                </StackPanel>
+            </Button>
+        </Grid>
 
         <!-- Tabbed Settings Area -->
         <TabControl x:Name="SettingsTabs" Grid.Row="2" Background="White" BorderBrush="{StaticResource BorderBrushMain}" BorderThickness="1" Padding="10">

@@ -14,23 +14,22 @@
             <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
 
-        <controls:PageHeaderBanner Grid.Row="0" PageTitle="إدارة الورديات" IconGeometry="{StaticResource IconShifts}">
-            <controls:PageHeaderBanner.RightContent>
-                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                    <Border Background="{StaticResource PurpleSoftBrush}" BorderBrush="{StaticResource BorderBrushMain}" BorderThickness="1" CornerRadius="14" Margin="0,0,10,0" Padding="12,5">
-                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                            <Path Data="{StaticResource IconCalendar}" Fill="{StaticResource PurpleDarkBrush}" Width="14" Height="14" Stretch="Uniform" Margin="0,0,6,0" />
-                            <TextBlock x:Name="LiveShiftDateTimeText" Text="01/12/2026 — الساعة 12:00:00 صباحًا" Foreground="{StaticResource PurpleDarkBrush}" FontSize="12" FontWeight="Bold" />
-                        </StackPanel>
-                    </Border>
-                    <Border Style="{StaticResource PurplePillBadgeStyle}" Margin="0,0,12,0" Padding="12,4">
-                        <TextBlock x:Name="ShiftBadgeText" Text="تفاصيل الوردية الحالية" Foreground="White" FontSize="11.5" FontWeight="Bold" />
-                    </Border>
-                    <Button x:Name="ShiftActionBtn" Content="إغلاق الوردية" Style="{StaticResource PrimaryButtonStyle}" Margin="0,0,8,0" Click="ShiftActionBtn_Click" />
-                    <Button Content="طباعة التقرير" Style="{StaticResource SecondaryButtonStyle}" Click="PrintShiftReportBtn_Click" />
-                </StackPanel>
-            </controls:PageHeaderBanner.RightContent>
-        </controls:PageHeaderBanner>
+        <Grid Grid.Row="0">
+            <controls:PageHeaderBanner PageTitle="إدارة الورديات" IconGeometry="{StaticResource IconShifts}" />
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="15,10">
+                <Border Background="{StaticResource PurpleSoftBrush}" BorderBrush="{StaticResource BorderBrushMain}" BorderThickness="1" CornerRadius="14" Margin="0,0,10,0" Padding="12,5">
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <Path Data="{StaticResource IconCalendar}" Fill="{StaticResource PurpleDarkBrush}" Width="14" Height="14" Stretch="Uniform" Margin="0,0,6,0" />
+                        <TextBlock x:Name="LiveShiftDateTimeText" Text="01/12/2026 — الساعة 12:00:00 صباحًا" Foreground="{StaticResource PurpleDarkBrush}" FontSize="12" FontWeight="Bold" />
+                    </StackPanel>
+                </Border>
+                <Border Style="{StaticResource PurplePillBadgeStyle}" Margin="0,0,12,0" Padding="12,4">
+                    <TextBlock x:Name="ShiftBadgeText" Text="تفاصيل الوردية الحالية" Foreground="White" FontSize="11.5" FontWeight="Bold" />
+                </Border>
+                <Button x:Name="ShiftActionBtn" Content="إغلاق الوردية" Style="{StaticResource PrimaryButtonStyle}" Margin="0,0,8,0" Click="ShiftActionBtn_Click" />
+                <Button Content="طباعة التقرير" Style="{StaticResource SecondaryButtonStyle}" Click="PrintShiftReportBtn_Click" />
+            </StackPanel>
+        </Grid>
 
         <!-- Current Shift Summary Cards -->
         <UniformGrid Grid.Row="2" Columns="6">

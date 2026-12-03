@@ -13,21 +13,20 @@
         </Grid.RowDefinitions>
 
         <!-- Header & Date Preset Filters -->
-        <controls:PageHeaderBanner Grid.Row="0" PageTitle="المبيعات والأرباح" IconGeometry="{StaticResource IconSales}">
-            <controls:PageHeaderBanner.RightContent>
-                <StackPanel Orientation="Horizontal">
-                    <Button Content="اليوم" Style="{StaticResource PrimaryButtonStyle}" MinHeight="34" Padding="12,5" Margin="3,0" Click="TodayFilter_Click" />
-                    <Button Content="أمس" Style="{StaticResource SecondaryButtonStyle}" MinHeight="34" Padding="12,5" Margin="3,0" Click="YesterdayFilter_Click" />
-                    <Button Content="هذا الأسبوع" Style="{StaticResource SecondaryButtonStyle}" MinHeight="34" Padding="12,5" Margin="3,0" Click="WeekFilter_Click" />
-                    <Button Content="هذا الشهر" Style="{StaticResource SecondaryButtonStyle}" MinHeight="34" Padding="12,5" Margin="3,0" Click="MonthFilter_Click" />
-                    <TextBlock Text="من:" VerticalAlignment="Center" Margin="10,0,4,0" FontWeight="SemiBold" />
-                    <DatePicker x:Name="FromDatePicker" Width="125" />
-                    <TextBlock Text="إلى:" VerticalAlignment="Center" Margin="8,0,4,0" FontWeight="SemiBold" />
-                    <DatePicker x:Name="ToDatePicker" Width="125" />
-                    <Button Content="عرض" Style="{StaticResource PrimaryButtonStyle}" MinHeight="34" Margin="8,0,0,0" Click="CustomFilter_Click" />
-                </StackPanel>
-            </controls:PageHeaderBanner.RightContent>
-        </controls:PageHeaderBanner>
+        <Grid Grid.Row="0">
+            <controls:PageHeaderBanner PageTitle="المبيعات والأرباح" IconGeometry="{StaticResource IconSales}" />
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="15,10">
+                <Button Content="اليوم" Style="{StaticResource PrimaryButtonStyle}" MinHeight="34" Padding="12,5" Margin="3,0" Click="TodayFilter_Click" />
+                <Button Content="أمس" Style="{StaticResource SecondaryButtonStyle}" MinHeight="34" Padding="12,5" Margin="3,0" Click="YesterdayFilter_Click" />
+                <Button Content="هذا الأسبوع" Style="{StaticResource SecondaryButtonStyle}" MinHeight="34" Padding="12,5" Margin="3,0" Click="WeekFilter_Click" />
+                <Button Content="هذا الشهر" Style="{StaticResource SecondaryButtonStyle}" MinHeight="34" Padding="12,5" Margin="3,0" Click="MonthFilter_Click" />
+                <TextBlock Text="من:" VerticalAlignment="Center" Margin="10,0,4,0" FontWeight="SemiBold" />
+                <DatePicker x:Name="FromDatePicker" Width="125" />
+                <TextBlock Text="إلى:" VerticalAlignment="Center" Margin="8,0,4,0" FontWeight="SemiBold" />
+                <DatePicker x:Name="ToDatePicker" Width="125" />
+                <Button Content="عرض" Style="{StaticResource PrimaryButtonStyle}" MinHeight="34" Margin="8,0,0,0" Click="CustomFilter_Click" />
+            </StackPanel>
+        </Grid>
 
         <!-- KPIs Row -->
         <UniformGrid Grid.Row="2" Columns="6">

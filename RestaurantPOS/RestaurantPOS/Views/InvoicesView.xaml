@@ -15,14 +15,13 @@
         </Grid.RowDefinitions>
 
         <!-- Header & Search Filters -->
-        <controls:PageHeaderBanner Grid.Row="0" PageTitle="سجل الفواتير" IconGeometry="{StaticResource IconInvoices}">
-            <controls:PageHeaderBanner.RightContent>
-                <StackPanel Orientation="Horizontal">
-                    <TextBlock x:Name="CountSummaryText" Text="إجمالي الفواتير: 0" FontWeight="Bold" Foreground="{StaticResource PurplePrimaryBrush}" VerticalAlignment="Center" Margin="0,0,18,0" />
-                    <TextBlock x:Name="AmountSummaryText" Text="إجمالي المبيعات: 0.00" FontWeight="Bold" Foreground="{StaticResource SuccessBrush}" VerticalAlignment="Center" />
-                </StackPanel>
-            </controls:PageHeaderBanner.RightContent>
-        </controls:PageHeaderBanner>
+        <Grid Grid.Row="0">
+            <controls:PageHeaderBanner PageTitle="سجل الفواتير" IconGeometry="{StaticResource IconInvoices}" />
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="15,10">
+                <TextBlock x:Name="CountSummaryText" Text="إجمالي الفواتير: 0" FontWeight="Bold" Foreground="{StaticResource PurplePrimaryBrush}" VerticalAlignment="Center" Margin="0,0,18,0" />
+                <TextBlock x:Name="AmountSummaryText" Text="إجمالي المبيعات: 0.00" FontWeight="Bold" Foreground="{StaticResource SuccessBrush}" VerticalAlignment="Center" />
+            </StackPanel>
+        </Grid>
 
         <!-- Filter Bar -->
         <Border Grid.Row="2" Style="{StaticResource CardBorderStyle}" Padding="10">

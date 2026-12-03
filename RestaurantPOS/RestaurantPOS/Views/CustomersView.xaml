@@ -10,14 +10,13 @@
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
 
-        <controls:PageHeaderBanner Grid.Row="0" PageTitle="إدارة العملاء" IconGeometry="{StaticResource IconCustomers}">
-            <controls:PageHeaderBanner.RightContent>
-                <StackPanel Orientation="Horizontal">
-                    <TextBlock Text="بحث فوري:" FontWeight="Bold" VerticalAlignment="Center" Margin="0,0,8,0" />
-                    <TextBox x:Name="SearchBox" Width="260" ToolTip="بحث باسم العميل أو رقم الجوال" TextChanged="SearchBox_TextChanged" />
-                </StackPanel>
-            </controls:PageHeaderBanner.RightContent>
-        </controls:PageHeaderBanner>
+        <Grid Grid.Row="0">
+            <controls:PageHeaderBanner PageTitle="إدارة العملاء" IconGeometry="{StaticResource IconCustomers}" />
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="15,10">
+                <TextBlock Text="بحث فوري:" FontWeight="Bold" VerticalAlignment="Center" Margin="0,0,8,0" />
+                <TextBox x:Name="SearchBox" Width="260" ToolTip="بحث باسم العميل أو رقم الجوال" TextChanged="SearchBox_TextChanged" />
+            </StackPanel>
+        </Grid>
 
         <Grid Grid.Row="2">
             <Grid.ColumnDefinitions>

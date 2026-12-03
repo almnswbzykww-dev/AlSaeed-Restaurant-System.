@@ -12,35 +12,34 @@
             <RowDefinition Height="1*" />
         </Grid.RowDefinitions>
 
-        <controls:PageHeaderBanner Grid.Row="0" PageTitle="إدارة المخزون والتنبيهات" IconGeometry="{StaticResource IconInventory}">
-            <controls:PageHeaderBanner.RightContent>
-                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                    <Border x:Name="LowStockAlertBox" CornerRadius="8" Padding="12,5" Margin="0,0,12,0" Background="#FDECEC">
-                        <TextBlock x:Name="LowStockBanner" Text="تنبيه: جاري فحص المخزون..." FontWeight="Bold" Foreground="{StaticResource DangerBrush}" VerticalAlignment="Center" />
-                    </Border>
-                    <CheckBox x:Name="OnlyLowCheck" Content="منخفض المخزون فقط" VerticalAlignment="Center" Margin="0,0,10,0" Checked="FilterChanged" Unchecked="FilterChanged" />
-                    <Button x:Name="AddInventoryBtn" Style="{StaticResource SuccessButtonStyle}" Margin="0,0,6,0" Click="AddInventoryBtn_Click">
-                        <StackPanel Orientation="Horizontal">
-                            <Path Data="{StaticResource IconPlus}" Fill="White" Width="13" Height="13" Stretch="Uniform" Margin="0,0,6,0" />
-                            <TextBlock Text="إضافة مخزون جديد" />
-                        </StackPanel>
-                    </Button>
-                    <Button x:Name="AdjustBtn" Style="{StaticResource PrimaryButtonStyle}" Margin="0,0,6,0" Click="AdjustBtn_Click">
-                        <StackPanel Orientation="Horizontal">
-                            <Path Data="{StaticResource IconEdit}" Fill="White" Width="13" Height="13" Stretch="Uniform" Margin="0,0,6,0" />
-                            <TextBlock Text="تحديث الكمية" />
-                        </StackPanel>
-                    </Button>
-                    <Button x:Name="DeleteInventoryBtn" Style="{StaticResource DangerButtonStyle}" Margin="0,0,6,0" Click="DeleteInventoryBtn_Click">
-                        <StackPanel Orientation="Horizontal">
-                            <Path Data="{StaticResource IconDelete}" Fill="White" Width="13" Height="13" Stretch="Uniform" Margin="0,0,6,0" />
-                            <TextBlock Text="حذف المخزون" />
-                        </StackPanel>
-                    </Button>
-                    <Button Content="تحديث" Style="{StaticResource SecondaryButtonStyle}" Click="RefreshBtn_Click" />
-                </StackPanel>
-            </controls:PageHeaderBanner.RightContent>
-        </controls:PageHeaderBanner>
+        <Grid Grid.Row="0">
+            <controls:PageHeaderBanner PageTitle="إدارة المخزون والتنبيهات" IconGeometry="{StaticResource IconInventory}" />
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="15,10">
+                <Border x:Name="LowStockAlertBox" CornerRadius="8" Padding="12,5" Margin="0,0,12,0" Background="#FDECEC">
+                    <TextBlock x:Name="LowStockBanner" Text="تنبيه: جاري فحص المخزون..." FontWeight="Bold" Foreground="{StaticResource DangerBrush}" VerticalAlignment="Center" />
+                </Border>
+                <CheckBox x:Name="OnlyLowCheck" Content="منخفض المخزون فقط" VerticalAlignment="Center" Margin="0,0,10,0" Checked="FilterChanged" Unchecked="FilterChanged" />
+                <Button x:Name="AddInventoryBtn" Style="{StaticResource SuccessButtonStyle}" Margin="0,0,6,0" Click="AddInventoryBtn_Click">
+                    <StackPanel Orientation="Horizontal">
+                        <Path Data="{StaticResource IconPlus}" Fill="White" Width="13" Height="13" Stretch="Uniform" Margin="0,0,6,0" />
+                        <TextBlock Text="إضافة مخزون جديد" />
+                    </StackPanel>
+                </Button>
+                <Button x:Name="AdjustBtn" Style="{StaticResource PrimaryButtonStyle}" Margin="0,0,6,0" Click="AdjustBtn_Click">
+                    <StackPanel Orientation="Horizontal">
+                        <Path Data="{StaticResource IconEdit}" Fill="White" Width="13" Height="13" Stretch="Uniform" Margin="0,0,6,0" />
+                        <TextBlock Text="تحديث الكمية" />
+                    </StackPanel>
+                </Button>
+                <Button x:Name="DeleteInventoryBtn" Style="{StaticResource DangerButtonStyle}" Margin="0,0,6,0" Click="DeleteInventoryBtn_Click">
+                    <StackPanel Orientation="Horizontal">
+                        <Path Data="{StaticResource IconDelete}" Fill="White" Width="13" Height="13" Stretch="Uniform" Margin="0,0,6,0" />
+                        <TextBlock Text="حذف المخزون" />
+                    </StackPanel>
+                </Button>
+                <Button Content="تحديث" Style="{StaticResource SecondaryButtonStyle}" Click="RefreshBtn_Click" />
+            </StackPanel>
+        </Grid>
 
         <Border Grid.Row="2" Style="{StaticResource CardBorderStyle}">
             <DataGrid x:Name="StockGrid" IsReadOnly="True">
