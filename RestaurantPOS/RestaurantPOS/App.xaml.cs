@@ -11,18 +11,10 @@ namespace RestaurantPOS;
 public partial class App : Application
 {
     private static bool _cultureConfigured;
-
-    static App()
-    {
-        ConfigureEnglishDigitsGregorianCulture();
-    }
+    private static readonly CultureInfo EnglishCulture = BuildEnglishCulture();
 
     protected override void OnStartup(StartupEventArgs e)
     {
-        base.OnStartup(e);
-
-        ConfigureEnglishDigitsGregorianCulture();
-
         DispatcherUnhandledException += (_, args) =>
         {
             AppLogger.LogError("App.DispatcherUnhandledException", args.Exception);
@@ -46,6 +38,9 @@ public partial class App : Application
             AppLogger.LogError("TaskScheduler.UnobservedTaskException", args.Exception);
             args.SetObserved();
         };
+
+        ConfigureEnglishDigitsGregorianCulture();
+        base.OnStartup(e);
 
         try
         {
@@ -85,6 +80,7 @@ public partial class App : Application
             try
             {
                 var login = new LoginWindow();
+                ApplyEnglishDigits(login);
                 result = login.ShowDialog();
             }
             catch (Exception ex)
@@ -101,6 +97,7 @@ public partial class App : Application
                 try
                 {
                     var main = new MainWindow();
+                    ApplyEnglishDigits(main);
                     Current.MainWindow = main;
                     main.Show();
                     main.WindowState = WindowState.Maximized;
@@ -129,7 +126,21 @@ public partial class App : Application
         }
     }
 
-    private static void ConfigureEnglishDigitsGregorianCulture()
+    public static void ApplyEnglishDigits(DependencyObject target)
+    {
+        try
+        {
+            NumberSubstitution.SetSubstitution(target, NumberSubstitutionMethod.European);
+            NumberSubstitution.SetCultureSource(target, NumberCultureSource.Override);
+            NumberSubstitution.SetCultureOverride(target, EnglishCulture);
+        }
+        catch (Exception ex)
+        {
+            AppLogger.LogWarning("App.ApplyEnglishDigits", "Could not apply NumberSubstitution on element.", ex);
+        }
+    }
+
+    private static CultureInfo BuildEnglishCulture()
     {
         var culture = (CultureInfo)new CultureInfo("en-GB", useUserOverride: false).Clone();
         culture.DateTimeFormat.Calendar = new GregorianCalendar();
@@ -143,42 +154,43 @@ public partial class App : Application
         culture.NumberFormat.CurrencyDecimalSeparator = ".";
         culture.NumberFormat.NumberGroupSeparator = ",";
         culture.NumberFormat.CurrencyGroupSeparator = ",";
+        return culture;
+    }
 
-        CultureInfo.DefaultThreadCurrentCulture = culture;
-        CultureInfo.DefaultThreadCurrentUICulture = culture;
-        Thread.CurrentThread.CurrentCulture = culture;
-        Thread.CurrentThread.CurrentUICulture = culture;
+    private static void ConfigureEnglishDigitsGregorianCulture()
+    {
+        CultureInfo.DefaultThreadCurrentCulture = EnglishCulture;
+        CultureInfo.DefaultThreadCurrentUICulture = EnglishCulture;
+        Thread.CurrentThread.CurrentCulture = EnglishCulture;
+        Thread.CurrentThread.CurrentUICulture = EnglishCulture;
 
         if (_cultureConfigured) return;
         _cultureConfigured = true;
 
-        var lang = XmlLanguage.GetLanguage("en-GB");
-        FrameworkElement.LanguageProperty.OverrideMetadata(
-            typeof(FrameworkElement),
-            new FrameworkPropertyMetadata(lang));
-        FrameworkContentElement.LanguageProperty.OverrideMetadata(
-            typeof(FrameworkContentElement),
-            new FrameworkPropertyMetadata(lang));
+        try
+        {
+            var lang = XmlLanguage.GetLanguage("en-GB");
+            FrameworkElement.LanguageProperty.OverrideMetadata(
+                typeof(FrameworkElement),
+                new FrameworkPropertyMetadata(lang));
+            FrameworkContentElement.LanguageProperty.OverrideMetadata(
+                typeof(FrameworkContentElement),
+                new FrameworkPropertyMetadata(lang));
+        }
+        catch (Exception ex)
+        {
+            AppLogger.LogWarning("App.ConfigureEnglishDigitsGregorianCulture", "LanguageProperty metadata already configured.", ex);
+        }
 
-        NumberSubstitution.SubstitutionProperty.OverrideMetadata(
-            typeof(FrameworkElement),
-            new FrameworkPropertyMetadata(NumberSubstitutionMethod.European));
-        NumberSubstitution.SubstitutionProperty.OverrideMetadata(
-            typeof(FrameworkContentElement),
-            new FrameworkPropertyMetadata(NumberSubstitutionMethod.European));
-
-        NumberSubstitution.CultureSourceProperty.OverrideMetadata(
-            typeof(FrameworkElement),
-            new FrameworkPropertyMetadata(NumberCultureSource.Override));
-        NumberSubstitution.CultureSourceProperty.OverrideMetadata(
-            typeof(FrameworkContentElement),
-            new FrameworkPropertyMetadata(NumberCultureSource.Override));
-
-        NumberSubstitution.CultureOverrideProperty.OverrideMetadata(
-            typeof(FrameworkElement),
-            new FrameworkPropertyMetadata(culture));
-        NumberSubstitution.CultureOverrideProperty.OverrideMetadata(
-            typeof(FrameworkContentElement),
-            new FrameworkPropertyMetadata(culture));
+        EventManager.RegisterClassHandler(
+            typeof(Window),
+            FrameworkElement.LoadedEvent,
+            new RoutedEventHandler((sender, _) =>
+            {
+                if (sender is DependencyObject dobj)
+                {
+                    ApplyEnglishDigits(dobj);
+                }
+            }));
     }
 }
